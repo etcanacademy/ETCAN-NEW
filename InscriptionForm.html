@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demande d'inscription aux cours</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      color: #222;
+      padding: 20px;
+    }
+    .form-card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 28px 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      border-top: 6px solid #156B54;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: #156B54;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: #555;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .field {
+      margin-bottom: 20px;
+    }
+    label.question {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background-color: #156B54;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button[type="submit"]:hover {
+      background-color: #0f5240;
+    }
+    #message {
+      margin-top: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-card">
+  <h1>Demande d'inscription aux cours</h1>
+  <p class="subtitle">Coran &bull; Langue arabe &bull; Connaissances islamiques</p>
+
+  <form id="inscriptionForm">
+    <div class="field">
+      <label class="question" for="nom">1. Nom et prénom de l'apprenant *</label>
+      <input type="text" id="nom" name="nom" placeholder="Votre réponse" required>
+    </div>
+
+    <div class="field">
+      <label class="question" for="naissance">2. Date de naissance *</label>
+      <input type="date" id="naissance" name="naissance" required>
+    </div>
+
+    <div class="field">
+      <label class="question">3. Quel(s) cours souhaitez-vous suivre ? *</label>
+      <label class="option"><input type="checkbox" name="cours" value="Coran"> Coran</label>
+      <label class="option"><input type="checkbox" name="cours" value="Langue arabe"> Langue arabe</label>
+      <label class="option"><input type="checkbox" name="cours" value="Connaissances islamiques"> Connaissances islamiques</label>
+    </div>
+
+    <div class="field">
+      <label class="question">4. Quel est votre niveau actuel en Coran ? *</label>
+      <label class="option"><input type="radio" name="niveauCoran" value="Débutant" required> Débutant</label>
+      <label class="option"><input type="radio" name="niveauCoran" value="Je connais quelques sourates"> Je connais quelques sourates</label>
+      <label class="option"><input type="radio" name="niveauCoran" value="J'ai mémorisé plus d'un Hizb"> J'ai mémorisé plus d'un Hizb</label>
+    </div>
+
+    <div class="field">
+      <label class="question">5. Quel est votre niveau actuel en arabe ? *</label>
+      <label class="option"><input type="radio" name="niveauArabe" value="Débutant" required> Débutant</label>
+      <label class="option"><input type="radio" name="niveauArabe" value="Niveau moyen"> Niveau moyen</label>
+      <label class="option"><input type="radio" name="niveauArabe" value="Niveau avancé"> Niveau avancé</label>
+    </div>
+
+    <div class="field">
+      <label class="question">6. Quelles sont vos disponibilités ?</label>
+      <label class="option"><input type="checkbox" name="disponibilites" value="En soirée, après 17h30"> En soirée, après 17h30</label>
+      <label class="option"><input type="checkbox" name="disponibilites" value="Le samedi matin"> Le samedi matin</label>
+      <label class="option"><input type="checkbox" name="disponibilites" value="Le dimanche matin"> Le dimanche matin</label>
+      <label class="option"><input type="checkbox" name="disponibilites" value="En matinée, en semaine"> En matinée, en semaine</label>
+      <label class="option"><input type="checkbox" name="disponibilites" value="En après-midi, en semaine"> En après-midi, en semaine</label>
+    </div>
+
+    <div class="field">
+      <label class="question" for="joursPrecis">7. Si vous êtes disponible en matinée ou en après-midi, veuillez préciser les jours :</label>
+      <input type="text" id="joursPrecis" name="joursPrecis" placeholder="Votre réponse">
+    </div>
+
+    <button type="submit" id="submitBtn">Envoyer</button>
+    <div id="message"></div>
+  </form>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeVT6ABzL5gNgcHRgoKaXB2JlShLKLQjRNjl483bIMmovJkBYWZWtx6d5TXLTSMrnq/exec";
+
+  document.getElementById("inscriptionForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const cours = Array.from(document.querySelectorAll('input[name="cours"]:checked')).map(el => el.value);
+    if (cours.length === 0) {
+      alert("Veuillez sélectionner au moins un cours.");
+      return;
+    }
+
+    const disponibilites = Array.from(document.querySelectorAll('input[name="disponibilites"]:checked')).map(el => el.value);
+    const btn = document.getElementById("submitBtn");
+    const msg = document.getElementById("message");
+
+    btn.disabled = true;
+    btn.textContent = "Envoi en cours...";
+
+    // Formatage de la date en JJ/MM/AAAA
+    const rawDate = document.getElementById("naissance").value;
+    const [y, m, d] = rawDate.split("-");
+    const formattedDate = `${d}/${m}/${y}`;
+
+    const payload = {
+      nom: document.getElementById("nom").value.trim(),
+      naissance: formattedDate,
+      cours: cours.join(", "),
+      niveauCoran: document.querySelector('input[name="niveauCoran"]:checked').value,
+      niveauArabe: document.querySelector('input[name="niveauArabe"]:checked').value,
+      disponibilites: disponibilites.join(", "),
+      joursPrecis: document.getElementById("joursPrecis").value.trim()
+    };
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      msg.style.color = "#156B54";
+      msg.textContent = "Votre demande d'inscription a bien été envoyée !";
+      document.getElementById("inscriptionForm").reset();
+    })
+    .catch(() => {
+      msg.style.color = "#c0392b";
+      msg.textContent = "Une erreur est survenue. Veuillez réessayer.";
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = "Envoyer";
+    });
+  });
+</script>
+
+</body>
+</html>
