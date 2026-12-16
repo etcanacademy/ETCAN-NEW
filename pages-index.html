@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فهرس الصفحات المضافة - ETCAN</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 1.3rem;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    a {
+      color: #0369a1;
+      text-decoration: none;
+      word-break: break-all;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    button {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+    button:hover {
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>الصفحات المضافة حديثاً</h1>
+    <input id="search" type="search" placeholder="ابحث باسم الصفحة أو الرابط..." />
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    let allItems = [];
+
+    function render(items) {
+      const ul = document.getElementById('list');
+      ul.innerHTML = '';
+      if (!items.length) {
+        ul.innerHTML = '<li>لا توجد صفحات مطابقة حالياً.</li>';
+        return;
+      }
+      for (const item of items) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = item.name || item.url;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'نسخ الرابط';
+        btn.onclick = async () => {
+          await navigator.clipboard.writeText(item.url);
+          btn.textContent = 'تم النسخ';
+          setTimeout(() => (btn.textContent = 'نسخ الرابط'), 1200);
+        };
+
+        li.appendChild(link);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      }
+    }
+
+    fetch('pages.json?v=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        allItems = Array.isArray(data) ? data : [];
+        render(allItems);
+      })
+      .catch(() => {
+        document.getElementById('list').innerHTML = '<li>تعذر تحميل قائمة الصفحات.</li>';
+      });
+
+    document.getElementById('search').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      render(allItems.filter(x =>
+        (x.name || '').toLowerCase().includes(q) ||
+        (x.url || '').toLowerCase().includes(q)
+      ));
+    });
+  </script>
+</body>
+</html>
