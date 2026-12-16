@@ -1,1 +1,86 @@
-[]
+[
+    {
+        "name":  "disponibilites",
+        "path":  "disponibilites.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/disponibilites.html",
+        "updated":  "2026-12-01 22:58"
+    },
+    {
+        "name":  "Activite-2-Arabe-Types-de-Phrases (1)",
+        "path":  "DOC/Activite-2-Arabe-Types-de-Phrases (1).html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/Activite-2-Arabe-Types-de-Phrases%20(1).html",
+        "updated":  "2026-11-23 00:26"
+    },
+    {
+        "name":  "etcan_presentation",
+        "path":  "DOC/etcan_presentation.html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/etcan_presentation.html",
+        "updated":  "2026-12-13 00:48"
+    },
+    {
+        "name":  "lawha",
+        "path":  "DOC/lawha.html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/lawha.html",
+        "updated":  "2026-12-13 01:29"
+    },
+    {
+        "name":  "phrasejoumla ismiya",
+        "path":  "DOC/phrasejoumla ismiya.html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/phrase%7Fjoumla%20ismiya.html",
+        "updated":  "2026-12-13 13:26"
+    },
+    {
+        "name":  "TASYIR",
+        "path":  "DOC/TASYIR.html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/TASYIR.html",
+        "updated":  "2026-11-05 17:58"
+    },
+    {
+        "name":  "WEBAPP",
+        "path":  "DOC/WEBAPP.HTML",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/WEBAPP.HTML",
+        "updated":  "2026-11-10 14:27"
+    },
+    {
+        "name":  "YtReader",
+        "path":  "DOC/YtReader.html",
+        "folder":  "DOC",
+        "url":  "https://academie.etcan.fr/DOC/YtReader.html",
+        "updated":  "2026-11-05 21:40"
+    },
+    {
+        "name":  "loobah",
+        "path":  "games/loobah.html",
+        "folder":  "games",
+        "url":  "https://academie.etcan.fr/games/loobah.html",
+        "updated":  "2026-11-18 22:14"
+    },
+    {
+        "name":  "quiz-google-sheets",
+        "path":  "games/quiz-google-sheets.html",
+        "folder":  "games",
+        "url":  "https://academie.etcan.fr/games/quiz-google-sheets.html",
+        "updated":  "2026-11-18 23:13"
+    },
+    {
+        "name":  "index",
+        "path":  "index.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/index.html",
+        "updated":  "2026-12-02 00:22"
+    },
+    {
+        "name":  "InscriptionForm",
+        "path":  "InscriptionForm.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/InscriptionForm.html",
+        "updated":  "2026-12-01 22:58"
+    }
+]
