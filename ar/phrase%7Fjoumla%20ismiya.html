@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أركان الجملة الاسمية: المبتدأ والخبر</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts for clear vocalized Arabic & clean French -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom Typography & Smooth Transitions */
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background-color: #fdfbf7;
+      color: #1e293b;
+    }
+    .arabic-vocalized {
+      font-family: 'Noto Naskh Arabic', 'Cairo', serif;
+      line-height: 1.85;
+    }
+    .french-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      direction: ltr;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Header & Navigation Tabs -->
+  <header class="bg-white border-b-2 border-amber-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-center sm:text-right">
+        <span class="text-3xl bg-amber-100 p-2.5 rounded-2xl shadow-inner">📘</span>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 arabic-vocalized">
+            أَرْكَانُ الجُمْلَةِ الِاسْمِيَّةِ: المُبْتَدَأُ وَالخَبَرُ
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium french-text text-right sm:text-right">
+            Les piliers de la phrase nominale : Le Moubtada et le Khabar (N5)
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex bg-slate-100 p-1.5 rounded-2xl w-full sm:w-auto gap-1.5" role="tablist">
+        <button
+          id="tab-lesson"
+          onclick="switchTab('lesson')"
+          class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2"
+          aria-selected="true"
+        >
+          <span>📖</span>
+          <span>الدَّرْسُ المُبَسَّطُ</span>
+        </button>
+        <button
+          id="tab-exercises"
+          onclick="switchTab('exercises')"
+          class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2"
+          aria-selected="false"
+        >
+          <span>✏️</span>
+          <span>تَمَارِينُ وَكُويز</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+
+    <!-- ========================================== -->
+    <!-- SECTION 1: SIMPLIFIED LESSON (الدرس المبسط) -->
+    <!-- ========================================== -->
+    <section id="section-lesson" class="space-y-8 animate-pop">
+
+      <!-- Visual Formula Banner -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-amber-100 text-center space-y-5">
+        <div class="inline-flex items-center gap-2 bg-amber-50 text-amber-800 px-4 py-1.5 rounded-full text-sm font-bold border border-amber-200">
+          <span>💡</span>
+          <span>القَاعِدَةُ المُخْتَصَرَةُ</span>
+          <span class="french-text text-xs text-amber-700">• Règle résumée</span>
+        </div>
+
+        <!-- Equation Blocks -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-4 pt-2">
+          <div class="bg-slate-800 text-white px-5 py-4 rounded-2xl shadow-sm w-full md:w-auto">
+            <div class="text-xl sm:text-2xl font-bold arabic-vocalized">الجُمْلَةُ الِاسْمِيَّةُ</div>
+            <div class="text-xs text-slate-300 french-text mt-1">La phrase nominale</div>
+          </div>
+
+          <span class="text-2xl font-black text-slate-400">=</span>
+
+          <!-- Moubtada Block (Blue) -->
+          <div class="bg-blue-50 border-2 border-blue-300 text-blue-900 px-5 py-4 rounded-2xl w-full md:w-auto">
+            <div class="text-xl sm:text-2xl font-extrabold arabic-vocalized text-blue-700">مُبْتَدَأٌ</div>
+            <div class="text-sm font-bold text-blue-800 mt-1">يَبْدَأُ بِهِ الكَلَامُ</div>
+            <div class="text-xs text-blue-600 french-text mt-0.5">Le sujet (débute la phrase)</div>
+          </div>
+
+          <span class="text-2xl font-black text-slate-400">+</span>
+
+          <!-- Khabar Block (Emerald) -->
+          <div class="bg-emerald-50 border-2 border-emerald-300 text-emerald-900 px-5 py-4 rounded-2xl w-full md:w-auto">
+            <div class="text-xl sm:text-2xl font-extrabold arabic-vocalized text-emerald-700">خَبَرٌ</div>
+            <div class="text-sm font-bold text-emerald-800 mt-1">يُتَمِّمُ المَعْنَى</div>
+            <div class="text-xs text-emerald-600 french-text mt-0.5">L'information (complète le sens)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color-Coded Vowel Mark Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <!-- Moubtada Rule -->
+        <div class="bg-blue-600 text-white rounded-3xl p-6 shadow-md flex items-center justify-between">
+          <div>
+            <span class="inline-block bg-blue-500 text-xs font-bold px-3 py-1 rounded-full mb-2">الرُّكْنُ الأَوَّلُ</span>
+            <h2 class="text-2xl font-extrabold arabic-vocalized">المُبْتَدَأُ</h2>
+            <p class="text-blue-100 text-base font-bold mt-1">مَرْفُوعٌ بِالضَّمَّةِ <span class="bg-white text-blue-700 px-2.5 py-0.5 rounded-lg text-xl mx-1 font-extrabold">ـُ</span></p>
+            <p class="text-xs text-blue-200 french-text mt-2">Toujours avec Damma (ـُ)</p>
+          </div>
+          <div class="bg-blue-700/60 px-4 py-3 rounded-2xl text-center border border-blue-400/40">
+            <span class="text-xs text-blue-200 block mb-1">مِثَالٌ</span>
+            <span class="text-2xl sm:text-3xl font-bold arabic-vocalized">العِلْـ<span class="text-amber-300 underline decoration-2">مُ</span></span>
+          </div>
+        </div>
+
+        <!-- Khabar Rule -->
+        <div class="bg-emerald-600 text-white rounded-3xl p-6 shadow-md flex items-center justify-between">
+          <div>
+            <span class="inline-block bg-emerald-500 text-xs font-bold px-3 py-1 rounded-full mb-2">الرُّكْنُ الثَّانِي</span>
+            <h2 class="text-2xl font-extrabold arabic-vocalized">الخَبَرُ</h2>
+            <p class="text-emerald-100 text-base font-bold mt-1">مَرْفُوعٌ بِالضَّمَّةِ <span class="bg-white text-emerald-700 px-2.5 py-0.5 rounded-lg text-xl mx-1 font-extrabold">ـٌ</span></p>
+            <p class="text-xs text-emerald-200 french-text mt-2">Toujours avec Damma (ـٌ)</p>
+          </div>
+          <div class="bg-emerald-700/60 px-4 py-3 rounded-2xl text-center border border-emerald-400/40">
+            <span class="text-xs text-emerald-200 block mb-1">مِثَالٌ</span>
+            <span class="text-2xl sm:text-3xl font-bold arabic-vocalized">نُـو<span class="text-amber-300 underline decoration-2">رٌ</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Examples Section -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-slate-100 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span>👀</span>
+              <span>أَمْثِلَةٌ تَفَاعُلِيَّةٌ (انْقُرْ عَلَى الكَلِمَةِ لِتَمْيِيزِهَا)</span>
+            </h3>
+            <p class="text-xs text-slate-500 french-text mt-1">Clique sur chaque mot pour voir son rôle et sa voyelle :</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="flex items-center gap-1.5 text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> مُبْتَدَأٌ
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> خَبَرٌ
+            </span>
+          </div>
+        </div>
+
+        <!-- 3 Example Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="examples-container">
+          <!-- Card 1 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border-2 border-slate-200/80 flex flex-col items-center justify-between gap-4">
+            <div class="flex items-center justify-center gap-3 w-full">
+              <button
+                onclick="highlightExample(1, 'moubtada')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 text-blue-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                السَّمَاءُ
+              </button>
+              <button
+                onclick="highlightExample(1, 'khabar')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                صَافِيَةٌ
+              </button>
+            </div>
+            <div id="ex-info-1" class="text-center text-sm font-bold text-slate-500 bg-white w-full py-2 px-3 rounded-xl border border-slate-200">
+              انْقُرْ عَلَى إِحْدَى الكَلِمَتَيْنِ 👆
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border-2 border-slate-200/80 flex flex-col items-center justify-between gap-4">
+            <div class="flex items-center justify-center gap-3 w-full">
+              <button
+                onclick="highlightExample(2, 'moubtada')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 text-blue-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                البَيْتُ
+              </button>
+              <button
+                onclick="highlightExample(2, 'khabar')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                نَظِيفٌ
+              </button>
+            </div>
+            <div id="ex-info-2" class="text-center text-sm font-bold text-slate-500 bg-white w-full py-2 px-3 rounded-xl border border-slate-200">
+              انْقُرْ عَلَى إِحْدَى الكَلِمَتَيْنِ 👆
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border-2 border-slate-200/80 flex flex-col items-center justify-between gap-4">
+            <div class="flex items-center justify-center gap-3 w-full">
+              <button
+                onclick="highlightExample(3, 'moubtada')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-blue-100 hover:bg-blue-200 border-2 border-blue-300 text-blue-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                الطَّالِبُ
+              </button>
+              <button
+                onclick="highlightExample(3, 'khabar')"
+                class="flex-1 py-3 px-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 text-2xl sm:text-3xl font-bold arabic-vocalized transition-transform active:scale-95"
+              >
+                مُجْتَهِدٌ
+              </button>
+            </div>
+            <div id="ex-info-3" class="text-center text-sm font-bold text-slate-500 bg-white w-full py-2 px-3 rounded-xl border border-slate-200">
+              انْقُرْ عَلَى إِحْدَى الكَلِمَتَيْنِ 👆
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Call to Action to Start Exercises -->
+      <div class="text-center pt-2">
+        <button
+          onclick="switchTab('exercises')"
+          class="inline-flex items-center gap-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg px-8 py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all transform hover:-translate-y-0.5 active:scale-95"
+        >
+          <span>✏️</span>
+          <span>ابْدَأِ التَّمَارِينَ وَالكُويز الآنَ</span>
+          <span class="text-xs font-normal french-text bg-indigo-500 px-2.5 py-1 rounded-lg">Passer aux exercices</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 2: EXERCISES & INTERACTIVE QUIZ (تمارين وكويز) -->
+    <!-- ====================================================== -->
+    <section id="section-exercises" class="hidden space-y-8 animate-pop">
+
+      <!-- Live Score Header Bar -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-100 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <div class="text-sm font-extrabold text-slate-800">نَتِيجَتُكَ الحَالِيَّةُ <span class="french-text text-xs font-normal text-slate-500">(Ton score actuel)</span></div>
+            <div class="text-xs text-slate-500">أَجِبْ عَنِ التَّمَارِينِ وَالكُويز لِتَجْمَعَ النِّقَاطَ!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-100 text-amber-900 font-extrabold px-4 py-2 rounded-xl text-lg border border-amber-300">
+            <span id="total-score">0</span> / <span id="max-score">11</span> ⭐
+          </div>
+          <button
+            onclick="resetAllExercises()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors"
+            title="إعادة المحاولة"
+          >
+            🔄 إِعَادَةٌ
+          </button>
+        </div>
+      </div>
+
+      <!-- EXERCISE 1: Click-to-Match Pairs -->
+      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-100 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-xl inline-flex items-center justify-center text-base">1</span>
+              <span>صِلْ كُلَّ مُبْتَدَإٍ بِالخَبَرِ المُنَاسِبِ:</span>
+            </h2>
+            <span id="ex1-status" class="text-sm font-bold text-slate-400">0 / 3</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 french-text mt-1">
+            Exercice 1 : Clique sur un Moubtada (bleu) puis sur le Khabar (vert) qui lui correspond :
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 sm:gap-8 max-w-xl mx-auto pt-2">
+          <!-- Moubtada Column -->
+          <div class="space-y-3" id="match-left">
+            <div class="text-center text-xs font-bold text-blue-700 bg-blue-50 py-1 rounded-lg">المُبْتَدَأُ</div>
+            <button onclick="selectMatch('left', 'kitab', this)" data-id="kitab" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-100 text-2xl font-bold arabic-vocalized text-blue-900 transition-all">
+              الكِتَابُ
+            </button>
+            <button onclick="selectMatch('left', 'shams', this)" data-id="shams" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-100 text-2xl font-bold arabic-vocalized text-blue-900 transition-all">
+              الشَّمْسُ
+            </button>
+            <button onclick="selectMatch('left', 'qamar', this)" data-id="qamar" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-100 text-2xl font-bold arabic-vocalized text-blue-900 transition-all">
+              القَمَرُ
+            </button>
+          </div>
+
+          <!-- Khabar Column (Shuffled order) -->
+          <div class="space-y-3" id="match-right">
+            <div class="text-center text-xs font-bold text-emerald-700 bg-emerald-50 py-1 rounded-lg">الخَبَرُ</div>
+            <button onclick="selectMatch('right', 'shams', this)" data-id="shams" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 text-2xl font-bold arabic-vocalized text-emerald-900 transition-all">
+              مُشْرِقَةٌ
+            </button>
+            <button onclick="selectMatch('right', 'kitab', this)" data-id="kitab" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 text-2xl font-bold arabic-vocalized text-emerald-900 transition-all">
+              مُفِيدٌ
+            </button>
+            <button onclick="selectMatch('right', 'qamar', this)" data-id="qamar" class="match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 text-2xl font-bold arabic-vocalized text-emerald-900 transition-all">
+              مُنِيرٌ
+            </button>
+          </div>
+        </div>
+        <div id="ex1-feedback" class="text-center text-sm font-bold min-h-[24px]"></div>
+      </div>
+
+      <!-- EXERCISE 2: Complete with Khabar ending with Damma -->
+      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-100 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-xl inline-flex items-center justify-center text-base">2</span>
+              <span>أَكْمِلْ بِـ (خَبَرٍ) مَرْفُوعٍ بِالضَّمَّةِ:</span>
+            </h2>
+            <span id="ex2-status" class="text-sm font-bold text-slate-400">0 / 2</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 french-text mt-1">
+            Exercice 2 : Choisis le bon Khabar qui se termine par la Damma (ـٌ) :
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Sentence 2A -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-2xl sm:text-3xl font-bold arabic-vocalized">
+              <span class="text-blue-700">الفَصْلُ</span>
+              <span id="ex2-slot-1" class="inline-block min-w-[110px] text-center border-b-4 border-dashed border-slate-400 text-emerald-700 px-2">.........</span>
+              <span id="ex2-icon-1" class="text-xl"></span>
+            </div>
+            <div class="flex gap-2" id="ex2-opts-1">
+              <button onclick="checkEx2(1, 'وَاسِعٌ', true, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">وَاسِعٌ</button>
+              <button onclick="checkEx2(1, 'وَاسِعًا', false, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">وَاسِعًا</button>
+              <button onclick="checkEx2(1, 'وَاسِعٍ', false, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">وَاسِعٍ</button>
+            </div>
+          </div>
+
+          <!-- Sentence 2B -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-2xl sm:text-3xl font-bold arabic-vocalized">
+              <span class="text-blue-700">التُّفَّاحَةُ</span>
+              <span id="ex2-slot-2" class="inline-block min-w-[110px] text-center border-b-4 border-dashed border-slate-400 text-emerald-700 px-2">.........</span>
+              <span id="ex2-icon-2" class="text-xl"></span>
+            </div>
+            <div class="flex gap-2" id="ex2-opts-2">
+              <button onclick="checkEx2(2, 'لَذِيذَةً', false, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">لَذِيذَةً</button>
+              <button onclick="checkEx2(2, 'لَذِيذَةٍ', false, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">لَذِيذَةٍ</button>
+              <button onclick="checkEx2(2, 'لَذِيذَةٌ', true, this)" class="px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all">لَذِيذَةٌ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXERCISE 3: Choose the Correct Final Vowel -->
+      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-md border-2 border-slate-100 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-xl inline-flex items-center justify-center text-base">3</span>
+              <span>ضَعِ الحَرَكَةَ الصَّحِيحَةَ (ـُ / ـٌ) فِي آخِرِ الكَلِمَاتِ:</span>
+            </h2>
+            <span id="ex3-status" class="text-sm font-bold text-slate-400">0 / 2</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 french-text mt-1">
+            Exercice 3 : Sélectionne la bonne voyelle finale pour le Moubtada (ـُ) et le Khabar (ـٌ) :
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Sentence 3A: البَابُ مَفْتُوحٌ -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="text-center text-3xl font-bold arabic-vocalized py-2 bg-white rounded-xl border border-slate-200">
+              <span class="text-blue-700">البَاب<span id="v-word-1" class="text-amber-600">ـ؟</span></span>
+              <span class="mx-2"></span>
+              <span class="text-emerald-700">مَفْتُوح<span id="v-word-2" class="text-amber-600">ـ؟</span></span>
+              <span id="ex3-icon-1" class="mr-2 text-xl"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <!-- Word 1 Selector -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-blue-700">حَرَكَةُ (البَابـ)</div>
+                <div class="flex justify-center gap-1.5">
+                  <button onclick="selectVowel(1, 1, 'ـُ')" class="v-btn-1-1 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـُ</button>
+                  <button onclick="selectVowel(1, 1, 'ـَ')" class="v-btn-1-1 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـَ</button>
+                  <button onclick="selectVowel(1, 1, 'ـِ')" class="v-btn-1-1 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـِ</button>
+                </div>
+              </div>
+              <!-- Word 2 Selector -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-emerald-700">حَرَكَةُ (مَفْتُوحـ)</div>
+                <div class="flex justify-center gap-1.5">
+                  <button onclick="selectVowel(1, 2, 'ـٌ')" class="v-btn-1-2 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـٌ</button>
+                  <button onclick="selectVowel(1, 2, 'ـً')" class="v-btn-1-2 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـً</button>
+                  <button onclick="selectVowel(1, 2, 'ـٍ')" class="v-btn-1-2 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـٍ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sentence 3B: الحَدِيقَةُ جَمِيلَةٌ -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="text-center text-3xl font-bold arabic-vocalized py-2 bg-white rounded-xl border border-slate-200">
+              <span class="text-blue-700">الحَدِيقَة<span id="v-word-3" class="text-amber-600">ـ؟</span></span>
+              <span class="mx-2"></span>
+              <span class="text-emerald-700">جَمِيلَة<span id="v-word-4" class="text-amber-600">ـ؟</span></span>
+              <span id="ex3-icon-2" class="mr-2 text-xl"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <!-- Word 3 Selector -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-blue-700">حَرَكَةُ (الحَدِيقَةـ)</div>
+                <div class="flex justify-center gap-1.5">
+                  <button onclick="selectVowel(2, 3, 'ـُ')" class="v-btn-2-3 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـُ</button>
+                  <button onclick="selectVowel(2, 3, 'ـَ')" class="v-btn-2-3 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـَ</button>
+                  <button onclick="selectVowel(2, 3, 'ـِ')" class="v-btn-2-3 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-500 font-extrabold text-lg">ـِ</button>
+                </div>
+              </div>
+              <!-- Word 4 Selector -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-emerald-700">حَرَكَةُ (جَمِيلَةـ)</div>
+                <div class="flex justify-center gap-1.5">
+                  <button onclick="selectVowel(2, 4, 'ـٌ')" class="v-btn-2-4 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـٌ</button>
+                  <button onclick="selectVowel(2, 4, 'ـً')" class="v-btn-2-4 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـً</button>
+                  <button onclick="selectVowel(2, 4, 'ـٍ')" class="v-btn-2-4 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-500 font-extrabold text-lg">ـٍ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ RAPIDE (4 Multiple Choice Questions) -->
+      <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-700/60 pb-4">
+          <div>
+            <span class="inline-block bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">تَحَدِّي الفَهْمِ</span>
+            <h2 class="text-2xl font-extrabold flex items-center gap-2">
+              <span>🎯</span>
+              <span>كُويز سَرِيعٌ (4 أَسْئِلَةٍ)</span>
+            </h2>
+            <p class="text-xs text-indigo-200 french-text mt-0.5">Quiz Rapide : Choisis la bonne réponse pour chaque question :</p>
+          </div>
+          <div class="bg-indigo-800/80 px-4 py-2 rounded-2xl text-sm font-bold border border-indigo-600">
+            نِقَاطُ الكُويز: <span id="quiz-score" class="text-amber-300 text-lg">0</span> / 4
+          </div>
+        </div>
+
+        <!-- Quiz Questions Container -->
+        <div id="quiz-container" class="space-y-4"></div>
+
+        <!-- Final Celebratory Summary Card (Hidden until all exercises/quiz completed or triggered) -->
+        <div id="celebration-card" class="hidden bg-white text-slate-800 rounded-3xl p-6 sm:p-8 text-center space-y-4 animate-pop border-4 border-amber-400">
+          <div class="text-6xl">👑</div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-indigo-900 arabic-vocalized">
+            أَحْسَنْتَ يَا بَطَلُ! لَقَدْ أَتْمَمْتَ التَّدَارِيبَ!
+          </h3>
+          <p class="text-sm text-slate-600 french-text">Bravo ! Tu as terminé tous les exercices et le quiz !</p>
+          <div class="inline-block bg-amber-100 text-amber-900 font-extrabold text-2xl px-6 py-3 rounded-2xl border-2 border-amber-300">
+            النَّتِيجَةُ النِّهَائِيَّةُ: <span id="final-score-display">0</span> / 11 ⭐
+          </div>
+          <div class="pt-2">
+            <button
+              onclick="resetAllExercises()"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition-all"
+            >
+              🔄 إِعَادَةُ التَّمَارِينِ وَالكُويز (Recommencer)
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="text-center py-5 text-xs text-slate-400 border-t border-slate-200/60 bg-white/60">
+    مُصَمَّمٌ لِلتَّعَلُّمِ المُبَسَّطِ • المستوى N5 • <span class="french-text">Phrase Nominale Arabe</span>
+  </footer>
+
+  <!-- Interactive Logic -->
+  <script>
+    // ==========================================
+    // STATE MANAGEMENT
+    // ==========================================
+    const state = {
+      ex1Matched: new Set(),
+      selectedLeft: null,
+      selectedRight: null,
+      ex2Solved: { 1: false, 2: false },
+      ex3Selections: { 1: null, 2: null, 3: null, 4: null },
+      ex3Solved: { 1: false, 2: false },
+      quizAnswered: {},
+      quizScore: 0
+    };
+
+    const quizQuestions = [
+      {
+        id: 1,
+        qAr: "بِمَاذَا تَبْدَأُ الجُمْلَةُ الِاسْمِيَّةُ؟",
+        qFr: "Par quoi commence la phrase nominale ?",
+        options: [
+          { text: "بِـ اسْمٍ (المُبْتَدَأُ)", correct: true },
+          { text: "بِـ فِعْلٍ", correct: false },
+          { text: "بِـ حَرْفِ جَرٍّ", correct: false }
+        ]
+      },
+      {
+        id: 2,
+        qAr: "مَا هُوَ الخَبَرُ فِي جُمْلَةِ: «الوَلَدُ نَشِيطٌ»؟",
+        qFr: "Quel est le Khabar dans la phrase : « الوَلَدُ نَشِيطٌ » ?",
+        options: [
+          { text: "الوَلَدُ", correct: false },
+          { text: "نَشِيطٌ", correct: true }
+        ]
+      },
+      {
+        id: 3,
+        qAr: "مَا هِيَ الحَرَكَةُ الأَسَاسِيَّةُ لِلْمُبْتَدَإِ وَالخَبَرِ؟",
+        qFr: "Quelle est la voyelle de base du Moubtada et du Khabar ?",
+        options: [
+          { text: "الفَتْحَةُ (ـَ)", correct: false },
+          { text: "الكَسْرَةُ (ـِ)", correct: false },
+          { text: "الضَّمَّةُ (ـُ / ـٌ)", correct: true }
+        ]
+      },
+      {
+        id: 4,
+        qAr: "أَيُّ جُمْلَةٍ مَضْبُوطَةٌ بِالشَّكْلِ الصَّحِيحِ؟",
+        qFr: "Quelle phrase a les bonnes voyelles finales ?",
+        options: [
+          { text: "البَحْرُ وَاسِعٌ", correct: true },
+          { text: "البَحْرَ وَاسِعًا", correct: false },
+          { text: "البَحْرِ وَاسِعٍ", correct: false }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // NAVIGATION TABS
+    // ==========================================
+    function switchTab(tab) {
+      const lessonSec = document.getElementById('section-lesson');
+      const exSec = document.getElementById('section-exercises');
+      const tabLesson = document.getElementById('tab-lesson');
+      const tabEx = document.getElementById('tab-exercises');
+
+      if (tab === 'lesson') {
+        lessonSec.classList.remove('hidden');
+        exSec.classList.add('hidden');
+        tabLesson.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2";
+        tabEx.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+      } else {
+        lessonSec.classList.add('hidden');
+        exSec.classList.remove('hidden');
+        tabEx.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-2";
+        tabLesson.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // LESSON INTERACTIVE EXAMPLES
+    // ==========================================
+    function highlightExample(cardIndex, role) {
+      const infoBox = document.getElementById(`ex-info-${cardIndex}`);
+      if (role === 'moubtada') {
+        infoBox.className = "text-center text-sm font-extrabold text-blue-800 bg-blue-100 w-full py-2 px-3 rounded-xl border border-blue-300 animate-pop";
+        infoBox.innerHTML = `مُبْتَدَأٌ مَرْفُوعٌ بِالضَّمَّةِ (ـُ) <span class="block text-xs font-normal french-text text-blue-700">Moubtada (Sujet) avec Damma</span>`;
+      } else {
+        infoBox.className = "text-center text-sm font-extrabold text-emerald-800 bg-emerald-100 w-full py-2 px-3 rounded-xl border border-emerald-300 animate-pop";
+        infoBox.innerHTML = `خَبَرٌ مَرْفُوعٌ بِالضَّمَّةِ (ـٌ) <span class="block text-xs font-normal french-text text-emerald-700">Khabar (Prédicat) avec Damma</span>`;
+      }
+    }
+
+    // ==========================================
+    // EXERCISE 1: MATCHING PAIRS
+    // ==========================================
+    function selectMatch(side, id, btn) {
+      if (state.ex1Matched.has(id)) return;
+
+      const feedback = document.getElementById('ex1-feedback');
+
+      if (side === 'left') {
+        document.querySelectorAll('#match-left .match-btn').forEach(b => {
+          if (!state.ex1Matched.has(b.dataset.id)) {
+            b.classList.remove('ring-4', 'ring-blue-400', 'bg-blue-200');
+          }
+        });
+        state.selectedLeft = { id, btn };
+        btn.classList.add('ring-4', 'ring-blue-400', 'bg-blue-200');
+      } else {
+        document.querySelectorAll('#match-right .match-btn').forEach(b => {
+          if (!state.ex1Matched.has(b.dataset.id)) {
+            b.classList.remove('ring-4', 'ring-emerald-400', 'bg-emerald-200');
+          }
+        });
+        state.selectedRight = { id, btn };
+        btn.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-200');
+      }
+
+      // Check pair if both selected
+      if (state.selectedLeft && state.selectedRight) {
+        if (state.selectedLeft.id === state.selectedRight.id) {
+          // Correct match
+          const matchedId = state.selectedLeft.id;
+          state.ex1Matched.add(matchedId);
+
+          [state.selectedLeft.btn, state.selectedRight.btn].forEach(el => {
+            el.classList.remove('ring-4', 'ring-blue-400', 'ring-emerald-400', 'bg-blue-50/50', 'bg-emerald-50/50');
+            el.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900', 'cursor-default');
+            el.innerHTML += ' ✔️';
+          });
+
+          feedback.innerHTML = `<span class="text-emerald-600">✔️ أَحْسَنْتَ! إِجَابَةٌ صَحِيحَةٌ (Bonne association !)</span>`;
+          document.getElementById('ex1-status').textContent = `${state.ex1Matched.size} / 3`;
+          updateTotalScore();
+        } else {
+          // Wrong match
+          const lBtn = state.selectedLeft.btn;
+          const rBtn = state.selectedRight.btn;
+          lBtn.classList.add('animate-shake', 'border-rose-400');
+          rBtn.classList.add('animate-shake', 'border-rose-400');
+          feedback.innerHTML = `<span class="text-rose-600">❌ حَاوِلْ مَرَّةً أُخْرَى (Essaie encore !)</span>`;
+
+          setTimeout(() => {
+            lBtn.classList.remove('animate-shake', 'border-rose-400', 'ring-4', 'ring-blue-400', 'bg-blue-200');
+            rBtn.classList.remove('animate-shake', 'border-rose-400', 'ring-4', 'ring-emerald-400', 'bg-emerald-200');
+          }, 500);
+        }
+
+        state.selectedLeft = null;
+        state.selectedRight = null;
+      }
+    }
+
+    // ==========================================
+    // EXERCISE 2: WORD COMPLETION
+    // ==========================================
+    function checkEx2(sentenceNum, word, isCorrect, btn) {
+      if (state.ex2Solved[sentenceNum]) return;
+
+      const slot = document.getElementById(`ex2-slot-${sentenceNum}`);
+      const icon = document.getElementById(`ex2-icon-${sentenceNum}`);
+      const container = document.getElementById(`ex2-opts-${sentenceNum}`);
+
+      if (isCorrect) {
+        state.ex2Solved[sentenceNum] = true;
+        slot.textContent = word;
+        slot.classList.remove('border-dashed', 'border-slate-400');
+        slot.classList.add('border-solid', 'border-emerald-500');
+        icon.textContent = '✔️';
+
+        container.querySelectorAll('button').forEach(b => {
+          b.disabled = true;
+          b.classList.add('opacity-50', 'cursor-default');
+        });
+        btn.classList.remove('opacity-50', 'bg-white', 'border-slate-200');
+        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+
+        const solvedCount = Object.values(state.ex2Solved).filter(Boolean).length;
+        document.getElementById('ex2-status').textContent = `${solvedCount} / 2`;
+        updateTotalScore();
+      } else {
+        btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+        icon.textContent = '❌';
+        setTimeout(() => {
+          btn.classList.remove('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+          if (!state.ex2Solved[sentenceNum]) icon.textContent = '';
+        }, 600);
+      }
+    }
+
+    // ==========================================
+    // EXERCISE 3: VOWEL SELECTOR
+    // ==========================================
+    function selectVowel(sentenceNum, wordSlot, vowel) {
+      if (state.ex3Solved[sentenceNum]) return;
+
+      state.ex3Selections[wordSlot] = vowel;
+      document.getElementById(`v-word-${wordSlot}`).textContent = vowel;
+
+      // Highlight selected button
+      document.querySelectorAll(`.v-btn-${sentenceNum}-${wordSlot}`).forEach(b => {
+        b.classList.remove('bg-amber-200', 'border-amber-500');
+        if (b.textContent === vowel) {
+          b.classList.add('bg-amber-200', 'border-amber-500');
+        }
+      });
+
+      // Validate sentence
+      if (sentenceNum === 1 && state.ex3Selections[1] && state.ex3Selections[2]) {
+        const icon = document.getElementById('ex3-icon-1');
+        if (state.ex3Selections[1] === 'ـُ' && state.ex3Selections[2] === 'ـٌ') {
+          state.ex3Solved[1] = true;
+          icon.textContent = '✔️';
+          updateEx3Status();
+        } else {
+          icon.textContent = '❌';
+        }
+      } else if (sentenceNum === 2 && state.ex3Selections[3] && state.ex3Selections[4]) {
+        const icon = document.getElementById('ex3-icon-2');
+        if (state.ex3Selections[3] === 'ـُ' && state.ex3Selections[4] === 'ـٌ') {
+          state.ex3Solved[2] = true;
+          icon.textContent = '✔️';
+          updateEx3Status();
+        } else {
+          icon.textContent = '❌';
+        }
+      }
+    }
+
+    function updateEx3Status() {
+      const count = Object.values(state.ex3Solved).filter(Boolean).length;
+      document.getElementById('ex3-status').textContent = `${count} / 2`;
+      updateTotalScore();
+    }
+
+    // ==========================================
+    // QUIZ RAPIDE RENDER & LOGIC
+    // ==========================================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((q, idx) => `
+        <div class="bg-indigo-800/50 border border-indigo-700 rounded-2xl p-4 sm:p-5 space-y-3" id="quiz-q-${q.id}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-lg sm:text-xl font-bold arabic-vocalized text-white">${idx + 1}. ${q.qAr}</div>
+              <div class="text-xs text-indigo-300 french-text mt-0.5">${q.qFr}</div>
+            </div>
+            <span id="quiz-badge-${q.id}" class="text-xl"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            ${q.options.map((opt, oIdx) => `
+              <button
+                onclick="answerQuiz(${q.id}, ${opt.correct}, this)"
+                class="quiz-opt-${q.id} py-2.5 px-4 rounded-xl bg-indigo-950/80 hover:bg-indigo-700 border border-indigo-600 text-base sm:text-lg font-bold arabic-vocalized text-white transition-all text-center"
+              >
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qId, isCorrect, btn) {
+      if (state.quizAnswered[qId]) return;
+      state.quizAnswered[qId] = true;
+
+      const badge = document.getElementById(`quiz-badge-${qId}`);
+      const allBtns = document.querySelectorAll(`.quiz-opt-${qId}`);
+
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-60', 'cursor-default');
+      });
+
+      btn.classList.remove('opacity-60', 'bg-indigo-950/80', 'border-indigo-600');
+
+      if (isCorrect) {
+        state.quizScore++;
+        badge.textContent = '✔️';
+        btn.classList.add('bg-emerald-500', 'border-emerald-300', 'text-white');
+      } else {
+        badge.textContent = '❌';
+        btn.classList.add('bg-rose-500', 'border-rose-300', 'text-white', 'animate-shake');
+      }
+
+      document.getElementById('quiz-score').textContent = state.quizScore;
+      updateTotalScore();
+    }
+
+    // ==========================================
+    // TOTAL SCORE & RESET
+    // ==========================================
+    function updateTotalScore() {
+      const ex1Points = state.ex1Matched.size; // max 3
+      const ex2Points = Object.values(state.ex2Solved).filter(Boolean).length; // max 2
+      const ex3Points = Object.values(state.ex3Solved).filter(Boolean).length; // max 2
+      const total = ex1Points + ex2Points + ex3Points + state.quizScore; // max 11
+
+      document.getElementById('total-score').textContent = total;
+
+      // Show celebration card when all 11 points earned OR all quiz questions answered
+      const allQuizDone = Object.keys(state.quizAnswered).length === quizQuestions.length;
+      if (total === 11 || (allQuizDone && total >= 7)) {
+        const celeb = document.getElementById('celebration-card');
+        document.getElementById('final-score-display').textContent = total;
+        celeb.classList.remove('hidden');
+      }
+    }
+
+    function resetAllExercises() {
+      // Reset state
+      state.ex1Matched.clear();
+      state.selectedLeft = null;
+      state.selectedRight = null;
+      state.ex2Solved = { 1: false, 2: false };
+      state.ex3Selections = { 1: null, 2: null, 3: null, 4: null };
+      state.ex3Solved = { 1: false, 2: false };
+      state.quizAnswered = {};
+      state.quizScore = 0;
+
+      // Reset UI Ex 1
+      document.getElementById('ex1-status').textContent = '0 / 3';
+      document.getElementById('ex1-feedback').textContent = '';
+      document.querySelectorAll('#match-left .match-btn').forEach(b => {
+        b.className = "match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-100 text-2xl font-bold arabic-vocalized text-blue-900 transition-all";
+        b.textContent = b.textContent.replace(' ✔️', '');
+      });
+      document.querySelectorAll('#match-right .match-btn').forEach(b => {
+        b.className = "match-btn w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 text-2xl font-bold arabic-vocalized text-emerald-900 transition-all";
+        b.textContent = b.textContent.replace(' ✔️', '');
+      });
+
+      // Reset UI Ex 2
+      document.getElementById('ex2-status').textContent = '0 / 2';
+      [1, 2].forEach(num => {
+        const slot = document.getElementById(`ex2-slot-${num}`);
+        slot.textContent = '.........';
+        slot.className = "inline-block min-w-[110px] text-center border-b-4 border-dashed border-slate-400 text-emerald-700 px-2";
+        document.getElementById(`ex2-icon-${num}`).textContent = '';
+        document.querySelectorAll(`#ex2-opts-${num} button`).forEach(b => {
+          b.disabled = false;
+          b.className = "px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 text-xl font-bold arabic-vocalized transition-all";
+        });
+      });
+
+      // Reset UI Ex 3
+      document.getElementById('ex3-status').textContent = '0 / 2';
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`v-word-${i}`).textContent = 'ـ؟';
+      });
+      document.getElementById('ex3-icon-1').textContent = '';
+      document.getElementById('ex3-icon-2').textContent = '';
+      document.querySelectorAll('[class*="v-btn-"]').forEach(b => {
+        b.classList.remove('bg-amber-200', 'border-amber-500');
+      });
+
+      // Reset Quiz & Celebration
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('celebration-card').classList.add('hidden');
+      renderQuiz();
+      updateTotalScore();
+    }
+
+    // Initialize Quiz on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
