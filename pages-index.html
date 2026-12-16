@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فهرس الصفحات المضافة - ETCAN</title>
+  <title>مستكشف صفحات الموقع - ETCAN</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -13,25 +13,49 @@
       padding: 24px;
     }
     .box {
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 20px;
     }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
     h1 {
-      margin: 0 0 14px;
+      margin: 0;
       font-size: 1.3rem;
     }
-    input {
-      width: 100%;
-      box-sizing: border-box;
+    .count {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input, select {
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      margin-bottom: 16px;
       font-size: 0.95rem;
+      background: #fff;
+    }
+    input {
+      flex: 1;
+      min-width: 220px;
     }
     ul {
       list-style: none;
@@ -45,6 +69,17 @@
       gap: 12px;
       padding: 10px 12px;
       border-bottom: 1px solid #f1f5f9;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .path {
+      font-size: 0.8rem;
+      color: #64748b;
+      direction: ltr;
+      text-align: right;
     }
     a {
       color: #0369a1;
@@ -72,61 +107,64 @@
 </head>
 <body>
   <div class="box">
-    <h1>الصفحات المضافة حديثاً</h1>
-    <input id="search" type="search" placeholder="ابحث باسم الصفحة أو الرابط..." />
+    <div class="top">
+      <h1>كل صفحات الموقع</h1>
+      <span id="count" class="count">0 صفحة</span>
+    </div>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="ابحث باسم الصفحة أو المسار أو الرابط..." />
+      <select id="folderFilter">
+        <option value="ALL">كل المجلدات</option>
+      </select>
+    </div>
+
     <ul id="list"></ul>
   </div>
 
   <script>
     let allItems = [];
 
-    function render(items) {
+    function render() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const folder = document.getElementById('folderFilter').value;
+
+      const filtered = allItems.filter(x => {
+        const matchFolder = folder === 'ALL' || x.folder === folder;
+        const matchText =
+          (x.name || '').toLowerCase().includes(q) ||
+          (x.path || '').toLowerCase().includes(q) ||
+          (x.url || '').toLowerCase().includes(q);
+        return matchFolder && matchText;
+      });
+
+      document.getElementById('count').textContent = `${filtered.length} صفحة`;
+
       const ul = document.getElementById('list');
       ul.innerHTML = '';
-      if (!items.length) {
-        ul.innerHTML = '<li>لا توجد صفحات مطابقة حالياً.</li>';
+
+      if (!filtered.length) {
+        ul.innerHTML = '<li>لا توجد صفحات مطابقة للبحث أو الفلتر.</li>';
         return;
       }
-      for (const item of items) {
+
+      for (const item of filtered) {
         const li = document.createElement('li');
+
+        const info = document.createElement('div');
+        info.className = 'meta';
+
         const link = document.createElement('a');
         link.href = item.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = item.name || item.url;
+        link.textContent = item.name || item.path;
+
+        const pathSpan = document.createElement('span');
+        pathSpan.className = 'path';
+        pathSpan.textContent = item.path;
+
+        info.appendChild(link);
+        info.appendChild(pathSpan);
 
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = 'نسخ الرابط';
-        btn.onclick = async () => {
-          await navigator.clipboard.writeText(item.url);
-          btn.textContent = 'تم النسخ';
-          setTimeout(() => (btn.textContent = 'نسخ الرابط'), 1200);
-        };
-
-        li.appendChild(link);
-        li.appendChild(btn);
-        ul.appendChild(li);
-      }
-    }
-
-    fetch('pages.json?v=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        allItems = Array.isArray(data) ? data : [];
-        render(allItems);
-      })
-      .catch(() => {
-        document.getElementById('list').innerHTML = '<li>تعذر تحميل قائمة الصفحات.</li>';
-      });
-
-    document.getElementById('search').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
-      render(allItems.filter(x =>
-        (x.name || '').toLowerCase().includes(q) ||
-        (x.url || '').toLowerCase().includes(q)
-      ));
-    });
-  </script>
-</body>
-</html>
