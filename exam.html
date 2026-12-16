@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التحدي التعليمي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // ضع هنا رابط Web App الخاص بـ Google Apps Script بعد نشره
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnZsNLFX8Me9E5JKOs5e5_cfjZ13vbiFUYPLWm3f2XaBYAmHQBELhsjAA3OnY_68g4tQ/exec";
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    animation: {
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                        'bounce-short': 'bounceShort 0.4s ease-in-out',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+                        },
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #090d16 0%, #17153b 52%, #2e1065 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .option-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+    <!-- Top Toast Banner -->
+    <div id="toast-banner" class="hidden fixed bottom-5 left-5 z-50 glass-dark text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 max-w-sm">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-base"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-6 pb-2">
+        <div class="glass-dark rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-xl shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-2xl font-black text-white">أكاديمية التحدي التفاعلي</h1>
+                    <p id="sync-status-label" class="text-[11px] text-indigo-300 font-semibold">وضع التخزين المحلي (أضف رابط Apps Script للربط بالشيت)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/60">
+                <button id="btn-student-view" onclick="switchView('student')" class="px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-white bg-indigo-600 shadow">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>وضع الطالب</span>
+                </button>
+                <button id="btn-teacher-view" onclick="switchView('teacher')" class="px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>إدارة وتعديل</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-4">
+
+        <!-- ==================== STUDENT VIEW ==================== -->
+        <div id="student-view" class="space-y-6">
+
+            <!-- Category & Student Name Screen -->
+            <div id="category-screen" class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+                <div class="text-center max-w-xl mx-auto">
+                    <span class="bg-indigo-100 text-indigo-700 font-extrabold px-4 py-1 rounded-full text-xs inline-block mb-2">اختبارات تفاعلية فورية</span>
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-800">اختر مادتك وابدأ التحدي</h2>
+                    <p class="text-slate-500 text-sm mt-1">سجّل اسمك ليتم حفظ درجتك وإرسالها إلى الشيت عند إنهاء الاختبار</p>
+                </div>
+
+                <!-- Student Name Input -->
+                <div class="max-w-md mx-auto">
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1.5">اسم الطالب / المتسابق</label>
+                    <div class="relative">
+                        <input type="text" id="student-name-input" placeholder="مثال: يوسف أو سارة..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 focus:outline-none transition">
+                        <i class="fa-regular fa-user absolute left-4 top-3.5 text-slate-400"></i>
+                    </div>
+                </div>
+
+                <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden space-y-5">
+
+                <!-- Top Bar -->
+                <div class="glass-dark rounded-2xl p-4 text-white flex flex-wrap justify-between items-center gap-4 shadow-xl">
+                    <button onclick="quitQuiz()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl border border-slate-700 text-slate-200 flex items-center gap-2 transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>خروج</span>
+                    </button>
+
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-amber-400 text-lg"></i>
+                            <div>
+                                <div class="text-[10px] text-slate-400">النقاط</div>
+                                <div id="quiz-score" class="font-black text-base text-amber-300">0</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-orange-500 text-lg"></i>
+                            <div>
+                                <div class="text-[10px] text-slate-400">السلسلة</div>
+                                <div id="quiz-streak" class="font-black text-base text-orange-400">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-48 space-y-1">
+                        <div class="flex justify-between text-xs text-slate-300 font-bold">
+                            <span id="active-student-badge" class="truncate max-w-[95px] text-indigo-300">طالب</span>
+                            <span id="quiz-progress-text">1 / 1</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-300" style="width: 20%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Card on Top -->
+                <div class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -top-12 -left-12 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="question-badge" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs px-3.5 py-1 rounded-full shadow">
+                            السؤال 1
+                        </span>
+                        <span id="subject-badge" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+                            المادة
+                        </span>
+                    </div>
+                    <h3 id="question-text" class="text-xl md:text-2xl font-black text-slate-800 leading-relaxed">
+                        جاري تحميل السؤال...
+                    </h3>
+                </div>
+
+                <!-- Options Cards Below -->
+                <div id="options-container" class="grid grid-cols-1 gap-3.5"></div>
+
+                <!-- Feedback Card -->
+                <div id="feedback-card" class="hidden glass-card rounded-2xl p-5 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div id="feedback-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl flex-shrink-0 shadow-lg"></div>
+                            <div>
+                                <h4 id="feedback-title" class="font-black text-lg"></h4>
+                                <p id="feedback-text" class="text-sm text-slate-600 mt-0.5 leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <button onclick="nextQuestion()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 text-sm flex-shrink-0 transition">
+                            <span>التالي</span>
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden glass-card rounded-3xl p-8 shadow-2xl text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 to-yellow-200 flex items-center justify-center text-amber-950 text-4xl shadow-xl border-4 border-white animate-bounce-short">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="text-3xl font-black text-slate-800">اكتمل الاختبار!</h2>
+                    <p id="result-student-line" class="text-slate-600 text-sm font-bold"></p>
+                    <p id="result-sheet-status" class="text-xs text-indigo-600 font-bold pt-1"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="p-3 bg-white rounded-xl border border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-bold mb-1">النقاط</div>
+                        <div id="result-score" class="text-xl font-black text-indigo-600">0</div>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-bold mb-1">الصحيحة</div>
+                        <div id="result-correct-count" class="text-xl font-black text-slate-800">0 / 0</div>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-bold mb-1">الدقة</div>
+                        <div id="result-accuracy" class="text-xl font-black text-emerald-600">0%</div>
+                    </div>
+                </div>
+
+                <button onclick="quitQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-8 py-3.5 rounded-xl shadow-lg transition inline-flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span>العودة للمواد</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TEACHER / EDITOR VIEW ==================== -->
+        <div id="teacher-view" class="hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">التعديل المباشر والمزامنة مع الشيت</h2>
+                        <p class="text-xs text-slate-500 mt-1">عدّل المواد والأسئلة مباشرة، ثم ارفعها إلى Google Sheets للرجوع إليها لاحقاً</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="pullFromSheet()" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold px-3.5 py-2.5 rounded-xl border border-sky-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>جلب من الشيت</span>
+                        </button>
+                        <button onclick="pushQuestionsToSheet()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>رفع التعديلات للشيت</span>
+                        </button>
+                        <button onclick="openAddQuestionModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>إضافة سؤال</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Subject -->
+                <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100">
+                    <h3 class="font-black text-sm text-indigo-950 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>إضافة مادة جديدة</span>
+                    </h3>
+                    <form onsubmit="handleAddSubject(event)" class="flex flex-wrap gap-3">
+                        <input type="text" id="new-subject-name" placeholder="اسم المادة (مثال: علوم الحياة)" required class="flex-grow bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="new-subject-icon" placeholder="أيقونة 🌱" class="w-28 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition">
+                            حفظ المادة
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Questions Table -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="font-black text-slate-800 text-lg">الأسئلة الحالية</h3>
+                        <div class="flex items-center gap-2">
+                            <select id="teacher-filter-subject" onchange="renderTeacherQuestions()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700">
+                                <option value="all">جميع المواد</option>
+                            </select>
+                            <button onclick="resetToDefaults()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-3 py-1.5 rounded-xl border border-rose-200 transition">
+                                استعادة الافتراضي
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-100 text-slate-600 font-extrabold text-xs">
+                                <tr>
+                                    <th class="p-3.5">المادة</th>
+                                    <th class="p-3.5">السؤال</th>
+                                    <th class="p-3.5">الإجابة الصحيحة</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questions-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Question Modal -->
+    <div id="question-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-6 md:p-8 max-w-2xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+                <h3 id="modal-title" class="text-xl font-black text-slate-800">إضافة سؤال</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="question-form" onsubmit="saveQuestion(event)" class="space-y-4">
+                <input type="hidden" id="edit-question-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">المادة</label>
+                    <select id="form-subject" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">نص السؤال</label>
+                    <textarea id="form-question-text" required rows="2" placeholder="اكتب السؤال هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold"></textarea>
+                </div>
+
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-600">الخيارات الأربعة (اختر الدائرة المقابلة للإجابة الصحيحة)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="radio" name="correct-index" value="0" required class="w-4 h-4 text-indigo-600">
+                        <input type="text" id="opt-icon-0" placeholder="أيقونة" class="w-20 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-center text-sm">
+                        <input type="text" id="opt-text-0" placeholder="الخيار الأول (أ)" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="radio" name="correct-index" value="1" required class="w-4 h-4 text-indigo-600">
+                        <input type="text" id="opt-icon-1" placeholder="أيقونة" class="w-20 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-center text-sm">
+                        <input type="text" id="opt-text-1" placeholder="الخيار الثاني (ب)" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="radio" name="correct-index" value="2" required class="w-4 h-4 text-indigo-600">
+                        <input type="text" id="opt-icon-2" placeholder="أيقونة" class="w-20 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-center text-sm">
+                        <input type="text" id="opt-text-2" placeholder="الخيار الثالث (ج)" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="radio" name="correct-index" value="3" required class="w-4 h-4 text-indigo-600">
+                        <input type="text" id="opt-icon-3" placeholder="أيقونة" class="w-20 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-center text-sm">
+                        <input type="text" id="opt-text-3" placeholder="الخيار الرابع (د)" required class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">شرح الإجابة</label>
+                    <input type="text" id="form-explanation" placeholder="توضيح مختصر يظهر للطالب بعد الإجابة..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-600">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const playSound = (type) => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+                    osc.start(); osc.stop(ctx.currentTime + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+                    osc.start(); osc.stop(ctx.currentTime + 0.25);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+                    osc.start(); osc.stop(ctx.currentTime + 0.05);
+                }
+            } catch (_) {}
+        };
+
+        const showToast = (msg, type = 'info') => {
+            const banner = document.getElementById('toast-banner');
+            const text = document.getElementById('toast-message');
+            const icon = document.getElementById('toast-icon');
+            text.textContent = msg;
+            icon.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-400 text-base'
+                : type === 'error'
+                    ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
+                    : 'fa-solid fa-circle-info text-indigo-400 text-base';
+            banner.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3500);
+        };
+
+        const DEFAULT_SUBJECTS = [
+            { id: 'arabic', name: 'اللغة العربية', icon: '📚' },
+            { id: 'math', name: 'الرياضيات', icon: '📐' },
+            { id: 'science', name: 'العلوم', icon: '🧪' }
+        ];
+
+        const DEFAULT_QUESTIONS = [
+            {
+                id: 'q1', subjectId: 'arabic',
+                text: 'ما إعراب كلمة "الطالبُ" في: "كتب الطالبُ الدرسَ"؟',
+                options: [
+                    { text: 'مفعول به منصوب', icon: '📘' },
+                    { text: 'فاعل مرفوع بالضمة', icon: '⭐' },
+                    { text: 'مبتدأ مرفوع', icon: '✏️' },
+                    { text: 'اسم مجرور', icon: '🔎' }
+                ],
+                correctIndex: 1,
+                explanation: 'الطالبُ هو من قام بالفعل، لذلك يُعرب فاعلاً مرفوعاً وعلامة رفعه الضمة الظاهرة.'
+            },
+            {
+                id: 'q2', subjectId: 'math',
+                text: 'ما ناتج 7 × 8؟',
+                options: [
+                    { text: '54', icon: '1️⃣' },
+                    { text: '56', icon: '🎯' },
+                    { text: '64', icon: '3️⃣' },
+                    { text: '48', icon: '4️⃣' }
+                ],
+                correctIndex: 1,
+                explanation: '7 × 8 = 56.'
+            },
+            {
+                id: 'q3', subjectId: 'science',
+                text: 'أي كوكب يُعرف بالكوكب الأحمر؟',
+                options: [
+                    { text: 'عطارد', icon: '☀️' },
+                    { text: 'المشتري', icon: '🪐' },
+                    { text: 'المريخ', icon: '🔴' },
+                    { text: 'الزهرة', icon: '✨' }
+                ],
+                correctIndex: 2,
+                explanation: 'يُعرف المريخ بالكوكب الأحمر بسبب أكسيد الحديد الموجود على سطحه.'
+            }
+        ];
+
+        let subjects = JSON.parse(localStorage.getItem('edu_sheet_subjects')) || DEFAULT_SUBJECTS;
+        let questions = JSON.parse(localStorage.getItem('edu_sheet_questions')) || DEFAULT_QUESTIONS;
+
+        let studentName = '';
+        let currentSubject = null;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let correctCount = 0;
+        let answered = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const label = document.getElementById('sync-status-label');
+            if (APPS_SCRIPT_URL) {
+                label.textContent = 'مرتبط بـ Google Sheets عبر Apps Script';
+                pullFromSheet(true);
+            } else {
+                label.textContent = 'التخزين المحلي فعّال — أضف رابط APPS_SCRIPT_URL للربط بالشيت';
+            }
+            renderSubjects();
+            populateSubjectSelects();
+            renderTeacherQuestions();
+        });
+
+        function saveLocal() {
+            localStorage.setItem('edu_sheet_subjects', JSON.stringify(subjects));
+            localStorage.setItem('edu_sheet_questions', JSON.stringify(questions));
+        }
+
+        async function pullFromSheet(silent = false) {
+            if (!APPS_SCRIPT_URL) {
+                if (!silent) showToast('أضف رابط APPS_SCRIPT_URL أولاً في أعلى الكود', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(APPS_SCRIPT_URL);
+                const data = await res.json();
+                if (data.ok && Array.isArray(data.questions) && data.questions.length > 0) {
+                    questions = data.questions;
+                    if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+                        subjects = data.subjects;
+                    }
+                    saveLocal();
+                    renderSubjects();
+                    populateSubjectSelects();
+                    renderTeacherQuestions();
+                    if (!silent) showToast('تم جلب المواد والأسئلة من الشيت بنجاح', 'success');
+                } else if (!silent) {
+                    showToast('الشيت فارغ حالياً؛ يمكنك رفع أسئلتك إليه', 'info');
+                }
+            } catch (e) {
+                if (!silent) showToast('تعذر الاتصال بالشيت، تحقق من صلاحية النشر', 'error');
+            }
+        }
+
+        async function pushQuestionsToSheet() {
+            if (!APPS_SCRIPT_URL) {
+                showToast('تم الحفظ محلياً؛ أضف APPS_SCRIPT_URL للرفع إلى الشيت', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'save_questions',
+                        subjects,
+                        questions
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`تم رفع ${data.savedQuestions} سؤالاً إلى الشيت بنجاح`, 'success');
+                } else {
+                    showToast('حدث خطأ أثناء رفع الأسئلة', 'error');
+                }
+            } catch (e) {
+                showToast('فشل الاتصال بـ Apps Script أثناء الرفع', 'error');
+            }
+        }
+
+        async function sendResultToSheet(resultPayload) {
+            const statusEl = document.getElementById('result-sheet-status');
+            if (!APPS_SCRIPT_URL) {
+                statusEl.textContent = 'لم يتم ربط الشيت بعد — النتيجة محفوظة على هذا الجهاز فقط';
+                return;
+            }
+            statusEl.textContent = 'جاري إرسال الدرجة إلى الشيت...';
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'submit_result',
+                        result: resultPayload
+                    })
+                });
+                const data = await res.json();
+                statusEl.textContent = data.ok
+                    ? 'تم تسجيل درجة الاختبار في الشيت بنجاح'
+                    : 'تعذر تسجيل الدرجة في الشيت';
+            } catch (e) {
+                statusEl.textContent = 'تعذر الوصول إلى الشيت لتسجيل الدرجة';
+            }
+        }
+
+        function switchView(view) {
+            playSound('click');
+            const sView = document.getElementById('student-view');
+            const tView = document.getElementById('teacher-view');
+            const bS = document.getElementById('btn-student-view');
+            const bT = document.getElementById('btn-teacher-view');
+
+            if (view === 'student') {
+                sView.classList.remove('hidden');
+                tView.classList.add('hidden');
+                bS.className = "px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-white bg-indigo-600 shadow";
+                bT.className = "px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-slate-400 hover:text-white";
+                renderSubjects();
+            } else {
+                sView.classList.add('hidden');
+                tView.classList.remove('hidden');
+                bT.className = "px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-white bg-indigo-600 shadow";
+                bS.className = "px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 text-slate-400 hover:text-white";
+                populateSubjectSelects();
+                renderTeacherQuestions();
+            }
+        }
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = '';
+            subjects.forEach(sub => {
+                const count = questions.filter(q => q.subjectId === sub.id).length;
+                const card = document.createElement('div');
+                card.className = "group bg-white hover:bg-indigo-50/50 rounded-2xl p-5 border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-lg transition cursor-pointer flex items-center justify-between";
+                card.onclick = () => startQuiz(sub.id);
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-2xl flex items-center justify-center group-hover:scale-105 transition">
+                            ${sub.icon || '📘'}
+                        </div>
+                        <div>
+                            <h3 class="font-black text-lg text-slate-800 group-hover:text-indigo-700">${sub.name}</h3>
+                            <p class="text-xs text-slate-500 font-bold mt-0.5">${count} سؤال</p>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function startQuiz(subjectId) {
+            playSound('click');
+            const nameInput = document.getElementById('student-name-input').value.trim();
+            studentName = nameInput || 'طالب';
+
+            currentSubject = subjects.find(s => s.id === subjectId);
+            currentQuestions = questions.filter(q => q.subjectId === subjectId);
+
+            if (!currentQuestions.length) {
+                showToast('لا توجد أسئلة في هذه المادة بعد', 'error');
+                return;
+            }
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            correctCount = 0;
+
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('active-student-badge').textContent = studentName;
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = currentQuestions[currentIndex];
+            document.getElementById('feedback-card').classList.add('hidden');
+
+            document.getElementById('quiz-score').textContent = score;
+            document.getElementById('quiz-streak').textContent = streak;
+            document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${currentQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+            document.getElementById('question-badge').textContent = `السؤال ${currentIndex + 1}`;
+            document.getElementById('subject-badge').textContent = currentSubject.name;
+            document.getElementById('question-text').textContent = q.text;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['أ', 'ب', 'ج', 'د'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full bg-white hover:bg-indigo-50/60 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-4 flex items-center justify-between text-right shadow-sm";
+                btn.onclick = () => checkAnswer(idx);
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-black text-sm flex items-center justify-center border border-slate-200">${letters[idx]}</span>
+                        <span class="text-xl">${opt.icon || '🔹'}</span>
+                        <span class="font-bold text-slate-800 text-base md:text-lg">${opt.text}</span>
+                    </div>
+                    <span class="status-icon text-slate-300"><i class="fa-regular fa-circle text-lg"></i></span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            if (answered) return;
+            answered = true;
+
+            const q = currentQuestions[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            const isCorrect = idx === q.correctIndex;
+
+            if (isCorrect) {
+                playSound('correct');
+                correctCount++;
+                score += 10 + (streak * 2);
+                streak++;
+                confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+                btns[idx].className = "option-btn w-full bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 flex items-center justify-between text-right shadow-md";
+                btns[idx].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl animate-bounce-short"></i>`;
+            } else {
+                playSound('wrong');
+                streak = 0;
+                btns[idx].className = "option-btn w-full bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 flex items-center justify-between text-right shadow-md animate-shake";
+                btns[idx].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-500 text-xl"></i>`;
+                btns[q.correctIndex].className = "option-btn w-full bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-4 flex items-center justify-between text-right shadow-sm";
+                btns[q.correctIndex].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>`;
+            }
+
+            btns.forEach(b => b.disabled = true);
+            document.getElementById('quiz-score').textContent = score;
+            document.getElementById('quiz-streak').textContent = streak;
+
+            const fb = document.getElementById('feedback-card');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = "glass-card rounded-2xl p-5 shadow-xl border-r-4 border-emerald-500 bg-emerald-50/40";
+                fbIcon.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl flex-shrink-0 shadow bg-emerald-500";
+                fbIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                fbTitle.className = "font-black text-lg text-emerald-900";
+                fbTitle.textContent = "إجابة صحيحة";
+            } else {
+                fb.className = "glass-card rounded-2xl p-5 shadow-xl border-r-4 border-rose-500 bg-rose-50/40";
+                fbIcon.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl flex-shrink-0 shadow bg-rose-500";
+                fbIcon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                fbTitle.className = "font-black text-lg text-rose-900";
+                fbTitle.textContent = "إجابة غير صحيحة";
+            }
+            fbText.textContent = q.explanation || "راجع الشرح أو انتقل للسؤال التالي.";
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = currentQuestions.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            document.getElementById('result-student-line').textContent = `الطالب: ${studentName} — المادة: ${currentSubject.name}`;
+            document.getElementById('result-score').textContent = `${score}`;
+            document.getElementById('result-correct-count').textContent = `${correctCount} / ${total}`;
+            document.getElementById('result-accuracy').textContent = `${accuracy}%`;
+
+            if (accuracy >= 70) {
+                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+            }
+
+            sendResultToSheet({
+                studentName,
+                subjectName: currentSubject.name,
+                score,
+                correctCount,
+                totalCount: total,
+                accuracy
+            });
+        }
+
+        function quitQuiz() {
+            playSound('click');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('category-screen').classList.remove('hidden');
+            renderSubjects();
+        }
+
+        function populateSubjectSelects() {
+            const filterSel = document.getElementById('teacher-filter-subject');
+            const formSel = document.getElementById('form-subject');
+            filterSel.innerHTML = '<option value="all">جميع المواد</option>';
+            formSel.innerHTML = '';
+            subjects.forEach(s => {
+                filterSel.innerHTML += `<option value="${s.id}">${s.icon || '📘'} ${s.name}</option>`;
+                formSel.innerHTML += `<option value="${s.id}">${s.icon || '📘'} ${s.name}</option>`;
+            });
+        }
+
+        function handleAddSubject(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-subject-name').value.trim();
+            const icon = document.getElementById('new-subject-icon').value.trim() || '📘';
+            if (!name) return;
+            subjects.push({ id: 'sub_' + Date.now(), name, icon });
+            saveLocal();
+            populateSubjectSelects();
+            renderTeacherQuestions();
+            document.getElementById('new-subject-name').value = '';
+            document.getElementById('new-subject-icon').value = '';
+            showToast('تمت إضافة المادة وحفظها محلياً', 'success');
+        }
+
+        function renderTeacherQuestions() {
+            const filter = document.getElementById('teacher-filter-subject').value;
+            const tbody = document.getElementById('questions-table-body');
+            tbody.innerHTML = '';
+            const list = filter === 'all' ? questions : questions.filter(q => q.subjectId === filter);
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-6 text-slate-400 font-bold">لا توجد أسئلة</td></tr>`;
+                return;
+            }
+
+            list.forEach(q => {
+                const sub = subjects.find(s => s.id === q.subjectId);
+                const opt = q.options[q.correctIndex];
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-3.5 font-bold text-slate-700">${sub ? sub.icon + ' ' + sub.name : q.subjectId}</td>
+                    <td class="p-3.5 font-bold text-slate-800 max-w-xs truncate">${q.text}</td>
+                    <td class="p-3.5 font-bold text-emerald-700">${opt ? opt.icon + ' ' + opt.text : '-'}</td>
+                    <td class="p-3.5 text-center whitespace-nowrap">
+                        <button onclick="editQuestion('${q.id}')" class="text-indigo-600 hover:text-indigo-800 font-bold text-xs ml-3">تعديل</button>
+                        <button onclick="deleteQuestion('${q.id}')" class="text-rose-600 hover:text-rose-800 font-bold text-xs">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAddQuestionModal() {
+            playSound('click');
+            document.getElementById('edit-question-id').value = '';
+            document.getElementById('modal-title').textContent = 'إضافة سؤال جديد';
+            document.getElementById('question-form').reset();
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('question-modal').classList.add('hidden');
+        }
+
+        function saveQuestion(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-question-id').value;
+            const subjectId = document.getElementById('form-subject').value;
+            const text = document.getElementById('form-question-text').value.trim();
+            const explanation = document.getElementById('form-explanation').value.trim();
+
+            let correctIndex = 0;
+            document.getElementsByName('correct-index').forEach(r => {
+                if (r.checked) correctIndex = parseInt(r.value, 10);
+            });
+
+            const options = [0, 1, 2, 3].map(i => ({
+                text: document.getElementById(`opt-text-${i}`).value.trim(),
+                icon: document.getElementById(`opt-icon-${i}`).value.trim() || '🔹'
+            }));
+
+            if (editId) {
+                const i = questions.findIndex(q => q.id === editId);
+                if (i !== -1) questions[i] = { id: editId, subjectId, text, options, correctIndex, explanation };
+            } else {
+                questions.push({ id: 'q_' + Date.now(), subjectId, text, options, correctIndex, explanation });
+            }
+
+            saveLocal();
+            renderTeacherQuestions();
+            closeModal();
+            showToast('تم حفظ السؤال؛ اضغط "رفع التعديلات للشيت" لمزامنته', 'success');
+        }
+
+        function editQuestion(id) {
+            playSound('click');
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+            document.getElementById('edit-question-id').value = q.id;
+            document.getElementById('modal-title').textContent = 'تعديل السؤال';
+            document.getElementById('form-subject').value = q.subjectId;
+            document.getElementById('form-question-text').value = q.text;
+            document.getElementById('form-explanation').value = q.explanation || '';
+            q.options.forEach((opt, i) => {
+                document.getElementById(`opt-text-${i}`).value = opt.text;
+                document.getElementById(`opt-icon-${i}`).value = opt.icon;
+            });
+            const radios = document.getElementsByName('correct-index');
+            if (radios[q.correctIndex]) radios[q.correctIndex].checked = true;
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        function deleteQuestion(id) {
+            if (!confirm('هل تريد حذف هذا السؤال؟')) return;
+            questions = questions.filter(q => q.id !== id);
+            saveLocal();
+            renderTeacherQuestions();
+            showToast('تم حذف السؤال محلياً', 'info');
+        }
+
+        function resetToDefaults() {
+            if (!confirm('استعادة المواد والأسئلة الافتراضية؟')) return;
+            subjects = [...DEFAULT_SUBJECTS];
+            questions = [...DEFAULT_QUESTIONS];
+            saveLocal();
+            populateSubjectSelects();
+            renderTeacherQuestions();
+            renderSubjects();
+            showToast('تمت الاستعادة إلى الافتراضي', 'info');
+        }
+    </script>
+</body>
+</html>
