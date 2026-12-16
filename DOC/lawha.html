@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لوحة ETCAN — أكاديمية إتقان</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-solid: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --border: #e2e8f0;
+      --canvas-bg: #ffffff;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.16);
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #090f1d;
+      --surface: rgba(15, 23, 42, 0.95);
+      --surface-solid: #1e293b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --border: #334155;
+      --canvas-bg: #0f172a;
+      --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 25;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 184, 166, 0.25);
+    }
+
+    .page-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .page-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 0 8px;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover, select:hover {
+      background: var(--bg);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .stage-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #bgCanvas, #drawCanvas {
+      pointer-events: none;
+    }
+
+    #itemsLayer {
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #itemsLayer.interactive {
+      pointer-events: auto;
+    }
+
+    #interactionCanvas {
+      z-index: 6;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #interactionCanvas.disabled {
+      pointer-events: none;
+    }
+
+    .board-item {
+      position: absolute;
+      touch-action: none;
+      cursor: grab;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      will-change: left, top, width, height;
+    }
+
+    .board-item:active {
+      cursor: grabbing;
+    }
+
+    .board-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      z-index: 12;
+    }
+
+    .board-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      border-radius: 6px;
+    }
+
+    .board-text {
+      padding: 8px 14px;
+      min-width: 90px;
+      line-height: 1.5;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.82);
+      color: #0f172a;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    body[data-theme="dark"] .board-text {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+    }
+
+    .item-del {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      border: 2px solid var(--surface-solid);
+      font-size: 11px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      touch-action: none;
+    }
+
+    .board-item.selected .item-del {
+      display: inline-flex;
+    }
+
+    .resize-handle {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface-solid);
+      cursor: nwse-resize;
+      display: none;
+      z-index: 15;
+      touch-action: none;
+    }
+
+    .board-item.selected .resize-handle {
+      display: block;
+    }
+
+    .dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      z-index: 25;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid var(--surface-solid);
+      box-shadow: 0 0 0 1px var(--muted);
+      flex-shrink: 0;
+    }
+
+    .swatch.active {
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.12);
+    }
+
+    .color-picker-btn {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .color-picker-btn input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .range-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .range-box input[type="range"] {
+      width: 62px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pill-status {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .drop-hint {
+      position: absolute;
+      inset: 14px;
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+      border-radius: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    .board-card.drag-over .drop-hint {
+      display: flex;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-solid);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      min-height: 96px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translate(-50%, -8px);
+      background: var(--ink);
+      color: var(--surface-solid);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 80;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    body.present-mode .topbar,
+    body.present-mode .pill-status {
+      opacity: 0.14;
+      transition: opacity 0.2s ease;
+    }
+
+    body.present-mode .topbar:hover {
+      opacity: 1;
+    }
+
+    body.present-mode .stage-area {
+      padding: 0;
+    }
+
+    body.present-mode .board-card {
+      border-radius: 0;
+      border: none;
+    }
+
+    @media (max-width: 720px) {
+      .stage-area {
+        padding: 6px 6px 76px;
+      }
+      .dock {
+        bottom: 10px;
+        border-radius: 14px;
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-badge">✦ لوحة ETCAN</div>
+
+        <div class="page-nav">
+          <button id="prevPageBtn" title="الصفحة السابقة">▶</button>
+          <span class="page-label" id="pageIndicator">صفحة 1 / 1</span>
+          <button id="nextPageBtn" title="الصفحة التالية">◀</button>
+          <button id="addPageBtn" title="إضافة صفحة جديدة">+ صفحة</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <input type="file" id="importFileInput" accept="image/*" hidden />
+        <button id="importImgBtn" title="استيراد صورة من الجهاز">🖼️ استيراد</button>
+        <button id="pasteBtn" title="لصق صورة من الحافظة (Ctrl+V)">📋 لصق</button>
+        <button id="copyImgBtn" title="نسخ لقطة السبورة إلى الحافظة">📄 نسخ</button>
+        <button id="downloadBtn" title="تنزيل السبورة كصورة PNG">⬇️ حفظ PNG</button>
+
+        <select id="bgSelect" title="خلفية السبورة">
+          <option value="white">ورقة بيضاء</option>
+          <option value="ruled">أسطر عربية</option>
+          <option value="grid">شبكة مربعات</option>
+          <option value="darkboard">لوح داكن</option>
+        </select>
+
+        <button id="undoBtn" title="تراجع">↩️</button>
+        <button id="redoBtn" title="إعادة">↪️</button>
+        <button id="clearBtn" class="danger" title="مسح الصفحة الحالية">🗑️ مسح</button>
+        <button id="themeBtn" title="تبديل المظهر الفاتح/الداكن">🌙</button>
+        <button id="presentBtn" title="وضع عرض لمشاركة الشاشة">🖥️ عرض</button>
+      </div>
+    </header>
+
+    <main class="stage-area">
+      <div class="board-card" id="boardCard">
+        <div class="pill-status" id="statusPill">قلم • لمس / قلم / ماوس</div>
+        <div class="drop-hint">أفلت الصورة هنا لإضافتها وتحريكها على اللوحة</div>
+        <canvas id="bgCanvas" class="layer"></canvas>
+        <canvas id="drawCanvas" class="layer"></canvas>
+        <div id="itemsLayer" class="layer"></div>
+        <canvas id="interactionCanvas" class="layer"></canvas>
+      </div>
+    </main>
+
+    <nav class="dock" aria-label="أدوات الرسم والتحريك">
+      <div id="toolGroup" style="display:inline-flex;gap:5px;">
+        <button data-tool="select" title="تحريك وتعديل الصور والنصوص">👆 تحريك</button>
+        <button data-tool="pen" class="active" title="قلم كتابة">✏️ قلم</button>
+        <button data-tool="marker" title="قلم تحديد شفاف">🖍️ تحديد</button>
+        <button data-tool="eraser" title="ممحاة">🧽 ممحاة</button>
+        <button data-tool="line" title="خط مستقيم">📏 خط</button>
+        <button data-tool="rect" title="مستطيل">▭ إطار</button>
+        <button data-tool="circle" title="دائرة">◯ دائرة</button>
+        <button id="addTextBtn" title="إضافة نص على اللوحة">🔤 نص</button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="swatches" id="colorGroup">
+        <button class="swatch active" data-color="#0f172a" style="background:#0f172a" title="داكن"></button>
+        <button class="swatch" data-color="#0f766e" style="background:#0f766e" title="زمردي"></button>
+        <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="أزرق"></button>
+        <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="أحمر"></button>
+        <button class="swatch" data-color="#d97706" style="background:#d97706" title="ذهبي"></button>
+        <button class="color-picker-btn" title="لون مخصص">
+          <input type="color" id="customColor" value="#0f172a" />
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="range-box">
+        <span>السمك</span>
+        <input type="range" id="sizeSlider" min="2" max="36" value="4" />
+        <span id="sizeLabel">4px</span>
+      </div>
+
+      <div class="range-box">
+        <span>الشفافية</span>
+        <input type="range" id="opacitySlider" min="20" max="100" value="100" />
+        <span id="opacityLabel">100%</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="textModal">
+    <div class="modal-box">
+      <h3>إضافة نص على اللوحة</h3>
+      <textarea id="textModalInput" placeholder="اكتب آية أو كلمة أو سؤالاً هنا..."></textarea>
+      <div class="modal-actions">
+        <button id="cancelTextBtn">إلغاء</button>
+        <button id="confirmTextBtn" class="active">إضافة للوحة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "etcan_lawha_v4";
+    const boardCard = document.getElementById("boardCard");
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const drawCanvas = document.getElementById("drawCanvas");
+    const drawCtx = drawCanvas.getContext("2d");
+    const itemsLayer = document.getElementById("itemsLayer");
+    const interCanvas = document.getElementById("interactionCanvas");
+    const interCtx = interCanvas.getContext("2d");
+
+    const state = {
+      tool: "pen",
+      color: "#0f172a",
+      size: 4,
+      opacity: 1,
+      bg: "white",
+      theme: "light",
+      pages: [],
+      currentPage: 0,
+      selectedItemId: null,
+      drawing: false,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function createEmptyPage() {
+      return {
+        inkUrl: null,
+        items: [],
+        undoStack: [],
+        redoStack: []
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function currentPageObj() {
+      return state.pages[state.currentPage];
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentPage: state.currentPage,
+          bg: state.bg,
+          theme: state.theme,
+          pages: state.pages.map(p => ({
+            inkUrl: p.inkUrl,
+            items: p.items,
+            undoStack: p.undoStack.slice(-8),
+            redoStack: p.redoStack.slice(-8)
+          }))
+        }));
+      } catch (_) {}
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.pages = [createEmptyPage()];
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.pages) && parsed.pages.length) {
+          state.pages = parsed.pages.map(p => ({
+            inkUrl: p.inkUrl || null,
+            items: Array.isArray(p.items) ? p.items : [],
+            undoStack: Array.isArray(p.undoStack) ? p.undoStack : [],
+            redoStack: Array.isArray(p.redoStack) ? p.redoStack : []
+          }));
+          state.currentPage = Math.min(parsed.currentPage || 0, state.pages.length - 1);
+          state.bg = parsed.bg || "white";
+          applyTheme(parsed.theme || "light");
+          document.getElementById("bgSelect").value = state.bg;
+        } else {
+          state.pages = [createEmptyPage()];
+        }
+      } catch (_) {
+        state.pages = [createEmptyPage()];
+      }
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.body.setAttribute("data-theme", theme);
+      document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function drawBgLayer() {
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      bgCtx.clearRect(0, 0, w, h);
+      bgCtx.save();
+
+      if (state.bg === "darkboard") {
+        bgCtx.fillStyle = "#16241d";
+        bgCtx.fillRect(0, 0, w, h);
+        bgCtx.strokeStyle = "rgba(255,255,255,0.09)";
+        bgCtx.lineWidth = 1;
+        for (let y = 44; y < h; y += 44) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, y);
+          bgCtx.lineTo(w, y);
+          bgCtx.stroke();
+        }
+      } else if (state.bg === "ruled") {
+        bgCtx.strokeStyle = state.theme === "dark" ? "rgba(148,163,184,0.16)" : "#cbd5e1";
+        bgCtx.lineWidth = 1;
+        for (let y = 44; y < h; y += 44) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, y);
+          bgCtx.lineTo(w, y);
+          bgCtx.stroke();
+        }
+      } else if (state.bg === "grid") {
+        bgCtx.strokeStyle = state.theme === "dark" ? "rgba(148,163,184,0.14)" : "#e2e8f0";
+        bgCtx.lineWidth = 1;
+        const step = 32;
+        for (let x = step; x < w; x += step) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(x, 0);
+          bgCtx.lineTo(x, h);
+          bgCtx.stroke();
+        }
+        for (let y = step; y < h; y += step) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, y);
+          bgCtx.lineTo(w, y);
+          bgCtx.stroke();
+        }
+      }
+
+      bgCtx.restore();
+    }
+
+    function updateSelectionClasses() {
+      itemsLayer.querySelectorAll(".board-item").forEach(node => {
+        node.classList.toggle("selected", node.dataset.id === state.selectedItemId);
+      });
+    }
+
+    function createItemElement(item) {
+      const el = document.createElement("div");
+      el.dataset.id = item.id;
+      el.className = "board-item" + (item.type === "text" ? " board-text" : "") + (item.id === state.selectedItemId ? " selected" : "");
+      el.style.left = `${item.x}px`;
+      el.style.top = `${item.y}px`;
+      if (item.w) el.style.width = `${item.w}px`;
+      if (item.h && item.type !== "text") el.style.height = `${item.h}px`;
+
+      if (item.type === "text") {
+        el.style.fontSize = `${item.fontSize || 24}px`;
+        el.style.color = item.color || state.color;
+        el.textContent = item.text;
+      } else {
+        const img = document.createElement("img");
+        img.src = item.src;
+        el.appendChild(img);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "item-del";
+      delBtn.textContent = "✕";
+      delBtn.title = "حذف العنصر";
+      delBtn.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      delBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const page = currentPageObj();
+        page.items = page.items.filter(i => i.id !== item.id);
+        if (state.selectedItemId === item.id) state.selectedItemId = null;
+        el.remove();
+        saveStorage();
+      });
+
+      const handle = document.createElement("div");
+      handle.className = "resize-handle";
+      handle.title = "تغيير الحجم";
+
+      el.appendChild(delBtn);
+      el.appendChild(handle);
+      itemsLayer.appendChild(el);
+
+      el.addEventListener("pointerdown", (ev) => {
+        if (state.tool !== "select") return;
+        if (ev.target === delBtn || ev.target === handle) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        state.selectedItemId = item.id;
+        updateSelectionClasses();
+
+        const pointerId = ev.pointerId;
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const origX = item.x;
+        const origY = item.y;
+        let moved = false;
+
+        try { el.setPointerCapture(pointerId); } catch (_) {}
+
+        function onMove(mEv) {
+          if (mEv.pointerId !== pointerId) return;
+          moved = true;
+          item.x = origX + (mEv.clientX - startX);
+          item.y = origY + (mEv.clientY - startY);
+          el.style.left = `${item.x}px`;
+          el.style.top = `${item.y}px`;
+        }
+
+        function onUp(uEv) {
+          if (uEv.pointerId !== pointerId) return;
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          el.removeEventListener("pointercancel", onUp);
+          try { el.releasePointerCapture(pointerId); } catch (_) {}
+          if (moved) saveStorage();
+        }
+
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+        el.addEventListener("pointercancel", onUp);
+      });
+
+      handle.addEventListener("pointerdown", (ev) => {
+        if (state.tool !== "select") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        state.selectedItemId = item.id;
+        updateSelectionClasses();
+
+        const pointerId = ev.pointerId;
+        const rect = el.getBoundingClientRect();
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const startW = rect.width;
+        const startH = rect.height;
+
+        try { handle.setPointerCapture(pointerId); } catch (_) {}
+
+        function onResize(rEv) {
+          if (rEv.pointerId !== pointerId) return;
+          const nw = Math.max(70, startW + (rEv.clientX - startX));
+          const nh = Math.max(40, startH + (rEv.clientY - startY));
+          item.w = nw;
+          el.style.width = `${nw}px`;
+          if (item.type !== "text") {
+            item.h = nh;
+            el.style.height = `${nh}px`;
+          }
+        }
+
+        function onStopResize(uEv) {
+          if (uEv.pointerId !== pointerId) return;
+          handle.removeEventListener("pointermove", onResize);
+          handle.removeEventListener("pointerup", onStopResize);
+          handle.removeEventListener("pointercancel", onStopResize);
+          try { handle.releasePointerCapture(pointerId); } catch (_) {}
+          saveStorage();
+        }
+
+        handle.addEventListener("pointermove", onResize);
+        handle.addEventListener("pointerup", onStopResize);
+        handle.addEventListener("pointercancel", onStopResize);
+      });
+    }
+
+    function renderItems() {
+      itemsLayer.innerHTML = "";
+      const page = currentPageObj();
+      if (!page) return;
+      page.items.forEach(createItemElement);
+    }
+
+    function renderDrawLayer() {
+      const page = currentPageObj();
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (page && page.inkUrl) {
+        const img = new Image();
+        img.onload = () => {
+          drawCtx.save();
+          drawCtx.globalCompositeOperation = "source-over";
+          drawCtx.globalAlpha = 1;
+          drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+          drawCtx.restore();
+        };
+        img.src = page.inkUrl;
+      }
+    }
+
+    function renderPage() {
+      drawBgLayer();
+      renderDrawLayer();
+      renderItems();
+      updatePageLabel();
+    }
+
+    function snapshotPage() {
+      const page = currentPageObj();
+      return {
+        inkUrl: drawCanvas.toDataURL("image/png"),
+        items: JSON.parse(JSON.stringify(page.items))
+      };
+    }
+
+    function applySnapshot(snap) {
+      const page = currentPageObj();
+      page.inkUrl = snap.inkUrl;
+      page.items = JSON.parse(JSON.stringify(snap.items));
+      renderDrawLayer();
+      renderItems();
+      saveStorage();
+    }
+
+    function commitChange() {
+      const page = currentPageObj();
+      const snap = snapshotPage();
+      page.inkUrl = snap.inkUrl;
+      page.undoStack.push(snap);
+      if (page.undoStack.length > 25) page.undoStack.shift();
+      page.redoStack = [];
+      saveStorage();
+    }
+
+    function resizeLayers() {
+      const rect = boardCard.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      const prevInk = drawCanvas.width && drawCanvas.height ? drawCanvas.toDataURL("image/png") : null;
+
+      [bgCanvas, drawCanvas, interCanvas].forEach(c => {
+        c.width = w;
+        c.height = h;
+      });
+
+      drawBgLayer();
+      const page = currentPageObj();
+      const src = (page && page.inkUrl) || prevInk;
+      if (src) {
+        const img = new Image();
+        img.onload = () => drawCtx.drawImage(img, 0, 0, w, h);
+        img.src = src;
+      }
+      renderItems();
+    }
+
+    function syncToolMode() {
+      const isSelect = state.tool === "select";
+      itemsLayer.classList.toggle("interactive", isSelect);
+      interCanvas.classList.toggle("disabled", isSelect);
+      document.querySelectorAll("#toolGroup button[data-tool]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tool === state.tool);
+      });
+      document.getElementById("statusPill").textContent =
+        isSelect ? "وضع التحريك • اسحب العناصر باللمس أو الماوس" : `أداة: ${state.tool} • لمس / قلم / ماوس`;
+    }
+
+    function getPos(e) {
+      const rect = interCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        pressure: e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.65
+      };
+    }
+
+    function applyCtxStyle(ctx, pressure) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (state.tool === "eraser") {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+        ctx.lineWidth = Math.max(12, state.size * 2.4);
+        ctx.globalAlpha = 1;
+      } else if (state.tool === "marker") {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = state.color;
+        ctx.lineWidth = Math.max(12, state.size * 2.6);
+        ctx.globalAlpha = Math.min(0.35, state.opacity * 0.35);
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = state.color;
+        const mult = state.tool === "pen" ? (0.65 + pressure * 0.7) : 1;
+        ctx.lineWidth = Math.max(1.5, state.size * mult);
+        ctx.globalAlpha = state.opacity;
+      }
+    }
+
+    function drawShapeOn(ctx, x1, y1, x2, y2) {
+      ctx.save();
+      applyCtxStyle(ctx, 0.7);
+      ctx.beginPath();
+      if (state.tool === "line") {
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (state.tool === "rect") {
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      } else if (state.tool === "circle") {
+        const rx = Math.abs(x2 - x1) / 2;
+        const ry = Math.abs(y2 - y1) / 2;
+        const cx = Math.min(x1, x2) + rx;
+        const cy = Math.min(y1, y2) + ry;
+        ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    interCanvas.addEventListener("pointerdown", (e) => {
+      if (state.tool === "select") return;
+      e.preventDefault();
+      try { interCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const pos = getPos(e);
+      state.drawing = true;
+      state.startX = pos.x;
+      state.startY = pos.y;
+      state.lastX = pos.x;
+      state.lastY = pos.y;
+
+      if (["line", "rect", "circle"].includes(state.tool)) {
+        interCtx.clearRect(0, 0, interCanvas.width, interCanvas.height);
+        drawShapeOn(interCtx, state.startX, state.startY, pos.x, pos.y);
+      } else {
+        drawCtx.save();
+        applyCtxStyle(drawCtx, pos.pressure);
+        drawCtx.beginPath();
+        drawCtx.moveTo(pos.x, pos.y);
+        drawCtx.lineTo(pos.x + 0.1, pos.y + 0.1);
+        drawCtx.stroke();
+        drawCtx.restore();
+      }
+    });
+
+    interCanvas.addEventListener("pointermove", (e) => {
+      if (!state.drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+
+      if (["line", "rect", "circle"].includes(state.tool)) {
+        interCtx.clearRect(0, 0, interCanvas.width, interCanvas.height);
+        drawShapeOn(interCtx, state.startX, state.startY, pos.x, pos.y);
+      } else {
+        drawCtx.save();
+        applyCtxStyle(drawCtx, pos.pressure);
+        drawCtx.beginPath();
+        drawCtx.moveTo(state.lastX, state.lastY);
+        drawCtx.lineTo(pos.x, pos.y);
+        drawCtx.stroke();
+        drawCtx.restore();
+      }
+
+      state.lastX = pos.x;
+      state.lastY = pos.y;
+    });
+
+    function finishDraw(e) {
+      if (!state.drawing) return;
+      state.drawing = false;
+      try { interCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (["line", "rect", "circle"].includes(state.tool)) {
+        interCtx.clearRect(0, 0, interCanvas.width, interCanvas.height);
+        const pos = getPos(e);
+        drawShapeOn(drawCtx, state.startX, state.startY, pos.x, pos.y);
+      }
+
+      commitChange();
+    }
+
+    interCanvas.addEventListener("pointerup", finishDraw);
+    interCanvas.addEventListener("pointercancel", finishDraw);
+
+    itemsLayer.addEventListener("pointerdown", (ev) => {
+      if (state.tool === "select" && ev.target === itemsLayer) {
+        state.selectedItemId = null;
+        updateSelectionClasses();
+      }
+    });
+
+    document.querySelectorAll("#toolGroup button[data-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tool = btn.dataset.tool;
+        syncToolMode();
+      });
+    });
+
+    document.querySelectorAll("#colorGroup .swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#colorGroup .swatch").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.color = btn.dataset.color;
+        document.getElementById("customColor").value = state.color;
+        if (state.tool === "eraser") {
+          state.tool = "pen";
+          syncToolMode();
+        }
+      });
+    });
+
+    document.getElementById("customColor").addEventListener("input", (e) => {
+      state.color = e.target.value;
+      document.querySelectorAll("#colorGroup .swatch").forEach(b => b.classList.remove("active"));
+    });
+
+    const sizeSlider = document.getElementById("sizeSlider");
+    const sizeLabel = document.getElementById("sizeLabel");
+    sizeSlider.addEventListener("input", () => {
+      state.size = Number(sizeSlider.value);
+      sizeLabel.textContent = `${state.size}px`;
+    });
+
+    const opacitySlider = document.getElementById("opacitySlider");
+    const opacityLabel = document.getElementById("opacityLabel");
+    opacitySlider.addEventListener("input", () => {
+      state.opacity = Number(opacitySlider.value) / 100;
+      opacityLabel.textContent = `${opacitySlider.value}%`;
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const page = currentPageObj();
+      if (!page.undoStack.length) return showToast("لا يوجد خطوة للتراجع");
+      page.redoStack.push(page.undoStack.pop());
+      if (page.undoStack.length) {
+        applySnapshot(page.undoStack[page.undoStack.length - 1]);
+      } else {
+        page.inkUrl = null;
+        page.items = [];
+        renderPage();
+        saveStorage();
+      }
+    });
+
+    document.getElementById("redoBtn").addEventListener("click", () => {
+      const page = currentPageObj();
+      if (!page.redoStack.length) return showToast("لا يوجد خطوة للإعادة");
+      const snap = page.redoStack.pop();
+      page.undoStack.push(snap);
+      applySnapshot(snap);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      const page = currentPageObj();
+      page.inkUrl = null;
+      page.items = [];
+      state.selectedItemId = null;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      renderItems();
+      commitChange();
+      showToast("تم مسح الصفحة");
+    });
+
+    document.getElementById("bgSelect").addEventListener("change", (e) => {
+      state.bg = e.target.value;
+      drawBgLayer();
+      saveStorage();
+    });
+
+    function updatePageLabel() {
+      document.getElementById("pageIndicator").textContent =
+        `صفحة ${state.currentPage + 1} / ${state.pages.length}`;
+    }
+
+    document.getElementById("addPageBtn").addEventListener("click", () => {
+      state.pages.push(createEmptyPage());
+      state.currentPage = state.pages.length - 1;
+      state.selectedItemId = null;
+      renderPage();
+      saveStorage();
+      showToast("تمت إضافة صفحة جديدة");
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (state.currentPage > 0) {
+        state.currentPage--;
+        state.selectedItemId = null;
+        renderPage();
+        saveStorage();
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      if (state.currentPage < state.pages.length - 1) {
+        state.currentPage++;
+        state.selectedItemId = null;
+        renderPage();
+        saveStorage();
+      }
+    });
+
+    function addImageItemFromBlob(blob) {
+      if (!blob) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = Math.min(340, boardCard.clientWidth * 0.45);
+          const ratio = Math.min(maxW / img.width, 280 / img.height, 1);
+          const w = Math.max(80, Math.round(img.width * ratio));
+          const h = Math.max(60, Math.round(img.height * ratio));
+          const x = Math.max(20, Math.round((boardCard.clientWidth - w) / 2));
+          const y = Math.max(20, Math.round((boardCard.clientHeight - h) / 2));
+          const id = "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+          const item = { id, type: "image", src: reader.result, x, y, w, h };
+          currentPageObj().items.push(item);
+          state.selectedItemId = id;
+          state.tool = "select";
+          syncToolMode();
+          renderItems();
+          commitChange();
+          showToast("تم إدراج الصورة — يمكنك تحريكها الآن");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    const fileInput = document.getElementById("importFileInput");
+    document.getElementById("importImgBtn").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        addImageItemFromBlob(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    boardCard.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      boardCard.classList.add("drag-over");
+    });
+    boardCard.addEventListener("dragleave", () => boardCard.classList.remove("drag-over"));
+    boardCard.addEventListener("drop", (e) => {
+      e.preventDefault();
+      boardCard.classList.remove("drag-over");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) addImageItemFromBlob(file);
+    });
+
+    async function pasteImage() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.read) {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const type = item.types.find(t => t.startsWith("image/"));
+            if (type) {
+              const blob = await item.getType(type);
+              addImageItemFromBlob(blob);
+              return;
+            }
+          }
+        }
+        showToast("اضغط Ctrl+V للصق الصورة من الحافظة");
+      } catch (_) {
+        showToast("اضغط Ctrl+V للصق الصورة من الحافظة");
+      }
+    }
+
+    document.getElementById("pasteBtn").addEventListener("click", pasteImage);
+
+    window.addEventListener("paste", (e) => {
+      if (document.getElementById("textModal").classList.contains("open")) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          addImageItemFromBlob(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    const textModal = document.getElementById("textModal");
+    const textInput = document.getElementById("textModalInput");
+    document.getElementById("addTextBtn").addEventListener("click", () => {
+      textInput.value = "";
+      textModal.classList.add("open");
+      setTimeout(() => textInput.focus(), 50);
+    });
+    document.getElementById("cancelTextBtn").addEventListener("click", () => {
+      textModal.classList.remove("open");
+    });
+    document.getElementById("confirmTextBtn").addEventListener("click", () => {
+      const val = textInput.value.trim();
+      textModal.classList.remove("open");
+      if (!val) return;
+      const id = "txt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const x = Math.max(30, Math.round(boardCard.clientWidth * 0.35));
+      const y = Math.max(30, Math.round(boardCard.clientHeight * 0.28));
+      currentPageObj().items.push({
+        id,
+        type: "text",
+        text: val,
+        x,
+        y,
+        w: 240,
+        fontSize: Math.max(20, Math.min(48, state.size * 5)),
+        color: state.color
+      });
+      state.selectedItemId = id;
+      state.tool = "select";
+      syncToolMode();
+      renderItems();
+      commitChange();
+      showToast("تمت إضافة النص — اسحبه إلى مكانه");
+    });
+
+    function buildCompositeCanvas() {
+      const out = document.createElement("canvas");
+      out.width = boardCard.clientWidth;
+      out.height = boardCard.clientHeight;
+      const octx = out.getContext("2d");
+
+      octx.fillStyle = state.theme === "dark" ? "#0f172a" : "#ffffff";
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(bgCanvas, 0, 0, out.width, out.height);
+      octx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+
+      const page = currentPageObj();
+      page.items.forEach(item => {
+        if (item.type === "text") {
+          octx.save();
+          octx.font = `600 ${item.fontSize || 24}px "Segoe UI", Tahoma, Arial, sans-serif`;
+          octx.fillStyle = item.color || (state.theme === "dark" ? "#f8fafc" : "#0f172a");
+          octx.textAlign = "right";
+          octx.textBaseline = "top";
+          const lines = String(item.text).split("\n");
+          const lineH = (item.fontSize || 24) * 1.45;
+          lines.forEach((line, idx) => {
+            octx.fillText(line, item.x + (item.w || 220) - 10, item.y + 8 + idx * lineH);
+          });
+          octx.restore();
+        } else if (item.type === "image" && item.src) {
+          const imgEl = itemsLayer.querySelector(`img[src="${item.src}"]`);
+          if (imgEl && imgEl.complete) {
+            octx.drawImage(imgEl, item.x, item.y, item.w || imgEl.naturalWidth, item.h || imgEl.naturalHeight);
+          }
+        }
+      });
+
+      return out;
+    }
+
+    document.getElementById("copyImgBtn").addEventListener("click", async () => {
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) {
+          return showToast("استخدم حفظ PNG في هذا المتصفح");
+        }
+        const comp = buildCompositeCanvas();
+        comp.toBlob(async (blob) => {
+          if (!blob) return;
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          showToast("تم نسخ لقطة السبورة إلى الحافظة");
+        }, "image/png");
+      } catch (_) {
+        showToast("تعذر النسخ المباشر؛ استخدم حفظ PNG");
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const comp = buildCompositeCanvas();
+      const link = document.createElement("a");
+      link.download = `etcan-lawha-p${state.currentPage + 1}.png`;
+      link.href = comp.toDataURL("image/png");
+      link.click();
+      showToast("تم حفظ الصورة PNG");
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      applyTheme(state.theme === "light" ? "dark" : "light");
+      drawBgLayer();
+      saveStorage();
+    });
+
+    document.getElementById("presentBtn").addEventListener("click", () => {
+      document.body.classList.toggle("present-mode");
+      showToast(document.body.classList.contains("present-mode") ? "وضع العرض مفعّل" : "وضع التحرير");
+    });
+
+    loadStorage();
+    syncToolMode();
+    resizeLayers();
+    window.addEventListener("resize", resizeLayers);
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Segment Trimmer & Looper</title>
+  <style>
+    .player-container {
+      max-width: 640px;
+      margin: 20px auto;
+      font-family: Arial, sans-serif;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+      height: 0;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    .controls-card {
+      background: #f4f4f4;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .controls-card input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .controls-card input[type="text"] { flex: 2; min-width: 180px; }
+    .controls-card input[type="number"] { width: 70px; }
+    .btn-submit {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="player-container">
+  <div class="controls-card">
+    <input type="text" id="videoUrl" placeholder="Paste YouTube Link or Video ID">
+    <input type="number" id="startSec" placeholder="Start (s)" value="0">
+    <input type="number" id="endSec" placeholder="End (s)" value="30">
+    <button class="btn-submit" onclick="playSegment()">Play Segment</button>
+  </div>
+
+  <div class="video-wrapper">
+    <div id="yt-player"></div>
+  </div>
+</div>
+
+<script>
+  var tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+  var player, startVal = 0, endVal = 0, timer;
+
+  function extractID(url) {
+    var match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/))([^?&"#]+)/);
+    return (match && match[1].length === 11) ? match[1] : url;
+  }
+
+  function playSegment() {
+    var raw = document.getElementById('videoUrl').value.trim();
+    if (!raw) return;
+
+    var videoId = extractID(raw);
+    startVal = parseInt(document.getElementById('startSec').value) || 0;
+    endVal = parseInt(document.getElementById('endSec').value) || 0;
+
+    if (player && player.destroy) player.destroy();
+    clearInterval(timer);
+
+    player = new YT.Player('yt-player', {
+      videoId: videoId,
+      playerVars: { 'autoplay': 1, 'controls': 1, 'start': startVal },
+      events: {
+        'onReady': function(e) {
+          e.target.playVideo();
+          timer = setInterval(function() {
+            if (player && player.getCurrentTime) {
+              if (endVal > 0 && player.getCurrentTime() >= endVal) {
+                player.seekTo(startVal);
+              }
+            }
+          }, 250);
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>
