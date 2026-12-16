@@ -168,3 +168,44 @@
         info.appendChild(pathSpan);
 
         const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'نسخ الرابط';
+        btn.onclick = async () => {
+          await navigator.clipboard.writeText(item.url);
+          btn.textContent = 'تم النسخ';
+          setTimeout(() => (btn.textContent = 'نسخ الرابط'), 1200);
+        };
+
+        li.appendChild(info);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      }
+    }
+
+    function populateFolders(items) {
+      const select = document.getElementById('folderFilter');
+      const folders = [...new Set(items.map(i => i.folder).filter(Boolean))].sort();
+      for (const f of folders) {
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f === 'root' ? 'الجذر (root)' : f;
+        select.appendChild(opt);
+      }
+    }
+
+    fetch('pages.json?v=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        allItems = Array.isArray(data) ? data : [];
+        populateFolders(allItems);
+        render();
+      })
+      .catch(() => {
+        document.getElementById('list').innerHTML = '<li>تعذر تحميل فهرس الصفحات.</li>';
+      });
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('folderFilter').addEventListener('change', render);
+  </script>
+</body>
+</html>
