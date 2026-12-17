@@ -103,6 +103,35 @@
         font-size: 14.5px;
         font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
       }
+        .etcan-social {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+
+      .etcan-social a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #0b3b28;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 6px 12px;
+        border: 1px solid #e6dfd1;
+        border-radius: 999px;
+        background: #ffffff;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .etcan-social a:hover {
+        background: #0b3b28;
+        color: #ffffff;
+        border-color: #0b3b28;
+      }
 
       @media (max-width: 760px) {
         .etcan-menu-btn {
@@ -178,18 +207,22 @@
   }
 
   /* 4. Injection du footer en bas du body */
-  if (!document.querySelector("footer[data-etcan-footer]") && !document.querySelector(".site-footer")) {
-    const footer = document.createElement("footer");
-    footer.className = "etcan-footer";
-    footer.setAttribute("data-etcan-footer", "true");
-    footer.innerHTML = `
+footer.innerHTML = `
       <div class="etcan-container">
-        ETCAN Académie — Coran • Langue arabe • Tarbiya
+        <div>ETCAN Académie — Coran • Langue arabe • Tarbiya</div>
+        <div class="etcan-social" aria-label="Réseaux sociaux">
+          <a href="https://www.facebook.com/etcanacademie" target="_blank" rel="noopener noreferrer">
+            Facebook
+          </a>
+          <a href="https://wa.me/message/LDR3S4BGWII7N1" target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+          <a href="https://www.instagram.com/etcanacademie" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        </div>
       </div>
     `;
-    document.body.appendChild(footer);
-  }
-})();
 
 /* 5. Affichage dynamique des pages récentes hors index.html */
 const isHomePage =
