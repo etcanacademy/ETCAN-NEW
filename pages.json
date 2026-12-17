@@ -88,6 +88,13 @@
         "path":  "index.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/index.html",
+        "updated":  "2026-12-17 18:02"
+    },
+    {
+        "name":  "index1",
+        "path":  "index1.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/index1.html",
         "updated":  "2026-12-02 00:22"
     },
     {
