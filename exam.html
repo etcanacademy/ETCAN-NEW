@@ -736,11 +736,38 @@ function getPointsForCorrectAnswer(currentStreak) {
             return typeof quizRuntimeConfig !== 'undefined' && quizRuntimeConfig.layout === 'single_page';
         }
 
+function getCurrentQuizLayout() {
+            const selectEl = document.getElementById('quiz-cfg-layout');
+            if (selectEl && selectEl.value) {
+                if (typeof quizRuntimeConfig !== 'undefined') {
+                    quizRuntimeConfig.layout = selectEl.value;
+                }
+                return selectEl.value;
+            }
+            return (typeof quizRuntimeConfig !== 'undefined' && quizRuntimeConfig.layout)
+                ? quizRuntimeConfig.layout
+                : 'step_by_step';
+        }
+
+        function isSinglePageQuizMode() {
+            return getCurrentQuizLayout() === 'single_page';
+        }
+
         function startQuiz(subjectId) {
             playSound('click');
             currentSubject = subjects.find(s => s.id === subjectId);
-            currentQuestions = questions.filter(q => q.subjectId === subjectId);
-            if (!currentQuestions.length) return;
+
+            const allPool = Array.isArray(questions) ? questions : [];
+            currentQuestions = allPool.filter(q =>
+                q &&
+                q.subjectId === subjectId &&
+                String(q.question || '').trim() !== ''
+            );
+
+            if (!currentQuestions.length) {
+                showToast('لا توجد أسئلة متاحة لهذه المادة حالياً', 'error');
+                return;
+            }
 
             currentIndex = 0; score = 0; streak = 0; correctCount = 0;
             document.getElementById('category-screen').classList.add('hidden');
@@ -759,36 +786,49 @@ function getPointsForCorrectAnswer(currentStreak) {
             const container = document.getElementById('options-container');
             const qEl = document.getElementById('question-text');
             const progEl = document.getElementById('progress-text') || document.getElementById('question-counter');
-            if (qEl) qEl.textContent = `اختبار شامل (${currentQuestions.length} أسئلة) — ${currentSubject ? currentSubject.name : ''}`;
-            if (progEl) progEl.textContent = `الكل (${currentQuestions.length})`;
+
             if (!container) return;
+
+            if (qEl) {
+                qEl.textContent = `اختبار (${currentQuestions.length} أسئلة) — ${currentSubject ? currentSubject.name : ''}`;
+            }
+            if (progEl) {
+                progEl.textContent = `الكل (${currentQuestions.length})`;
+            }
 
             container.innerHTML = '';
             const letters = ['A', 'B', 'C', 'D'];
+            let renderedCount = 0;
 
             currentQuestions.forEach((q, idx) => {
-                const opts = [q.optionA, q.optionB, q.optionC, q.optionD];
+                const questionText = String(q.question || '').trim();
+                const opts = [q.optionA, q.optionB, q.optionC, q.optionD]
+                    .map((val, oIdx) => ({ letter: letters[oIdx], text: String(val ?? '').trim() }))
+                    .filter(item => item.text !== '');
+
+                if (!questionText || !opts.length) return;
+                renderedCount++;
+
                 const card = document.createElement('div');
                 card.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-right';
 
                 const title = document.createElement('div');
-                title.className = 'font-extrabold text-slate-900 text-sm';
-                title.textContent = `${idx + 1}. ${q.question}`;
+                title.className = 'font-extrabold text-slate-900 text-sm leading-relaxed';
+                title.textContent = `${renderedCount}. ${questionText}`;
                 card.appendChild(title);
 
-                opts.forEach((optText, oIdx) => {
-                    if (optText === undefined || optText === null || String(optText).trim() === '') return;
+                opts.forEach(opt => {
                     const label = document.createElement('label');
                     label.className = 'flex items-center gap-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer';
 
                     const radio = document.createElement('input');
                     radio.type = 'radio';
                     radio.name = `sp_q_${idx}`;
-                    radio.value = letters[oIdx];
+                    radio.value = opt.letter;
                     radio.className = 'accent-indigo-600';
 
                     const span = document.createElement('span');
-                    span.textContent = `${letters[oIdx]} — ${optText}`;
+                    span.textContent = `${opt.letter} — ${opt.text}`;
 
                     label.appendChild(radio);
                     label.appendChild(span);
@@ -798,6 +838,11 @@ function getPointsForCorrectAnswer(currentStreak) {
                 container.appendChild(card);
             });
 
+            if (renderedCount === 0) {
+                container.innerHTML = '<div class="text-center text-sm font-bold text-rose-600 py-6">تعذر عرض الأسئلة لأن نص السؤال أو الخيارات فارغ.</div>';
+                return;
+            }
+
             const submitBtn = document.createElement('button');
             submitBtn.type = 'button';
             submitBtn.textContent = 'تسليم الاختبار وعرض النتيجة';
@@ -805,7 +850,6 @@ function getPointsForCorrectAnswer(currentStreak) {
             submitBtn.onclick = submitSinglePageQuiz;
             container.appendChild(submitBtn);
         }
-
         function submitSinglePageQuiz() {
             score = 0;
             streak = 0;
