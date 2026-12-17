@@ -687,8 +687,7 @@
             document.getElementById('teacher-login-screen').classList.remove('hidden');
             document.getElementById('teacher-code-input').value = '';
         }
-
-        // --- عرض المواد والاختبار ---
+// --- عرض المواد والاختبار ---
         function renderSubjects() {
             const grid = document.getElementById('subjects-grid');
             grid.innerHTML = '';
@@ -723,7 +722,7 @@
             });
         }
 
-function getPointsForCorrectAnswer(currentStreak) {
+        function getPointsForCorrectAnswer(currentStreak) {
             const mode = (typeof quizRuntimeConfig !== 'undefined' && quizRuntimeConfig.grading)
                 ? quizRuntimeConfig.grading
                 : 'scored_detailed';
@@ -732,11 +731,7 @@ function getPointsForCorrectAnswer(currentStreak) {
             return 10 + (currentStreak * 2);
         }
 
-        function isSinglePageQuizMode() {
-            return typeof quizRuntimeConfig !== 'undefined' && quizRuntimeConfig.layout === 'single_page';
-        }
-
-function getCurrentQuizLayout() {
+        function getCurrentQuizLayout() {
             const selectEl = document.getElementById('quiz-cfg-layout');
             if (selectEl && selectEl.value) {
                 if (typeof quizRuntimeConfig !== 'undefined') {
@@ -753,17 +748,9 @@ function getCurrentQuizLayout() {
             return getCurrentQuizLayout() === 'single_page';
         }
 
- function extractQuestionText(q) {
+        function extractQuestionText(q) {
             if (!q || typeof q !== 'object') return '';
-            const candidates = [
-                q.question,
-                q.q,
-                q.text,
-                q.prompt,
-                q.label,
-                q.title,
-                q.statement
-            ];
+            const candidates = [q.text, q.question, q.q, q.prompt, q.label, q.title];
             for (const val of candidates) {
                 if (val !== undefined && val !== null && String(val).trim() !== '') {
                     return String(val).trim();
@@ -772,54 +759,75 @@ function getCurrentQuizLayout() {
             return '';
         }
 
+        function extractOptionText(opt) {
+            if (opt === undefined || opt === null) return '';
+            if (typeof opt === 'string' || typeof opt === 'number') return String(opt).trim();
+            if (typeof opt === 'object') {
+                const candidates = [opt.text, opt.label, opt.value, opt.title, opt.option, opt.name];
+                for (const val of candidates) {
+                    if (val !== undefined && val !== null && String(val).trim() !== '') {
+                        return String(val).trim();
+                    }
+                }
+            }
+            return '';
+        }
+
         function extractQuestionOptions(q) {
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['أ', 'ب', 'ج', 'د'];
             if (!q || typeof q !== 'object') return [];
 
-            // إذا كانت الخيارات مصفوفة مثل q.options أو q.choices
-            const arr = Array.isArray(q.options) ? q.options
-                      : Array.isArray(q.choices) ? q.choices
-                      : null;
-            if (arr) {
-                return arr
-                    .map((val, idx) => ({
+            if (Array.isArray(q.options) && q.options.length) {
+                return q.options
+                    .map((opt, idx) => ({
+                        index: idx,
                         letter: letters[idx] || String(idx + 1),
-                        text: String(val ?? '').trim()
+                        text: extractOptionText(opt),
+                        icon: (typeof opt === 'object' && opt && opt.icon) ? opt.icon : (q.icon || '🔹')
                     }))
                     .filter(item => item.text !== '');
             }
 
-            // إذا كانت أعمدة منفصلة بمسميات متعددة
-            const groups = [
-                [q.optionA, q.optionB, q.optionC, q.optionD],
-                [q.a, q.b, q.c, q.d],
-                [q.choiceA, q.choiceB, q.choiceC, q.choiceD]
-            ];
-            for (const group of groups) {
-                const parsed = group
-                    .map((val, idx) => ({
-                        letter: letters[idx],
-                        text: String(val ?? '').trim()
-                    }))
-                    .filter(item => item.text !== '');
-                if (parsed.length) return parsed;
+            const fallback = [q.optionA, q.optionB, q.optionC, q.optionD];
+            return fallback
+                .map((val, idx) => ({
+                    index: idx,
+                    letter: letters[idx],
+                    text: extractOptionText(val),
+                    icon: q.icon || '🔹'
+                }))
+                .filter(item => item.text !== '');
+        }
+
+        function getCorrectOptionIndex(q, opts) {
+            if (!q || typeof q !== 'object') return 0;
+            if (typeof q.correctIndex === 'number' && !Number.isNaN(q.correctIndex)) {
+                return q.correctIndex;
             }
-            return [];
+            const ans = String(q.answer || '').trim().toUpperCase();
+            const map = { A: 0, B: 1, C: 2, D: 3, 'أ': 0, 'ب': 1, 'ج': 2, 'د': 3 };
+            if (ans in map) return map[ans];
+            const foundIdx = opts.findIndex(o => String(o.text).trim().toUpperCase() === ans);
+            return foundIdx >= 0 ? foundIdx : 0;
         }
 
         function startQuiz(subjectId) {
             playSound('click');
-            currentSubject = subjects.find(s => s.id === subjectId);
+            const cleanId = String(subjectId || '').trim();
+            const subjectList = Array.isArray(subjects) ? subjects : [];
+            const questionPool = Array.isArray(questions) ? questions : [];
 
-            const allPool = Array.isArray(questions) ? questions : [];
-            currentQuestions = allPool.filter(q =>
-                q &&
-                q.subjectId === subjectId &&
-                extractQuestionText(q) !== ''
+            currentSubject = subjectList.find(s => String(s.id || '').trim() === cleanId) || {
+                id: cleanId,
+                name: cleanId || 'اختبار'
+            };
+
+            currentQuestions = questionPool.filter(q =>
+                q && String(q.subjectId || '').trim() === cleanId
             );
 
             if (!currentQuestions.length) {
-                showToast('لا توجد أسئلة متاحة لهذه المادة حالياً', 'error');
+                showToast(`لا توجد أسئلة مطابقة للمادة (${cleanId})`, 'error');
                 return;
             }
 
@@ -839,8 +847,10 @@ function getCurrentQuizLayout() {
         function renderAllQuestionsSinglePage() {
             const container = document.getElementById('options-container');
             const qEl = document.getElementById('question-text');
-            const progEl = document.getElementById('progress-text') || document.getElementById('question-counter');
+            const progEl = document.getElementById('progress-text') || document.getElementById('quiz-progress-text');
+            const fbCard = document.getElementById('feedback-card');
 
+            if (fbCard) fbCard.classList.add('hidden');
             if (!container) return;
 
             if (qEl) {
@@ -857,25 +867,25 @@ function getCurrentQuizLayout() {
                 const questionText = extractQuestionText(q);
                 const opts = extractQuestionOptions(q);
 
-                if (!questionText) return;
+                if (!questionText || !opts.length) return;
                 renderedCount++;
 
                 const card = document.createElement('div');
                 card.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-right';
 
                 const title = document.createElement('div');
-                title.className = 'font-extrabold text-slate-900 text-sm leading-relaxed';
+                title.className = 'font-extrabold text-slate-900 text-sm md:text-base leading-relaxed';
                 title.textContent = `${renderedCount}. ${questionText}`;
                 card.appendChild(title);
 
                 opts.forEach(opt => {
                     const label = document.createElement('label');
-                    label.className = 'flex items-center gap-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer';
+                    label.className = 'flex items-center gap-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs md:text-sm font-bold text-slate-800 cursor-pointer transition';
 
                     const radio = document.createElement('input');
                     radio.type = 'radio';
                     radio.name = `sp_q_${idx}`;
-                    radio.value = opt.letter;
+                    radio.value = String(opt.index);
                     radio.className = 'accent-indigo-600';
 
                     const span = document.createElement('span');
@@ -890,27 +900,30 @@ function getCurrentQuizLayout() {
             });
 
             if (renderedCount === 0) {
-                container.innerHTML = '<div class="text-center text-sm font-bold text-rose-600 py-6">تعذر قراءة نص الأسئلة من الكائنات المحمّلة.</div>';
+                container.innerHTML = '<div class="text-center text-sm font-bold text-rose-600 py-6">تعذر قراءة نص الأسئلة أو الخيارات من الكائنات المحمّلة.</div>';
                 return;
             }
 
             const submitBtn = document.createElement('button');
             submitBtn.type = 'button';
             submitBtn.textContent = 'تسليم الاختبار وعرض النتيجة';
-            submitBtn.className = 'w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-2xl shadow transition';
+            submitBtn.className = 'w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3.5 rounded-2xl shadow transition cursor-pointer';
             submitBtn.onclick = submitSinglePageQuiz;
             container.appendChild(submitBtn);
-        }    
+        }
+
         function submitSinglePageQuiz() {
             score = 0;
             streak = 0;
             correctCount = 0;
 
             currentQuestions.forEach((q, idx) => {
+                const opts = extractQuestionOptions(q);
+                const correctIdx = getCorrectOptionIndex(q, opts);
                 const checked = document.querySelector(`input[name="sp_q_${idx}"]:checked`);
-                const chosenLetter = checked ? checked.value : '';
-                const expectedLetter = String(q.answer || '').trim().toUpperCase();
-                if (chosenLetter && chosenLetter === expectedLetter) {
+                const chosenIdx = checked ? parseInt(checked.value, 10) : -1;
+
+                if (chosenIdx === correctIdx) {
                     correctCount++;
                     score += getPointsForCorrectAnswer(streak);
                     streak++;
@@ -922,14 +935,14 @@ function getCurrentQuizLayout() {
             if (typeof finishQuiz === 'function') {
                 finishQuiz();
             }
-            if (typeof applyStudentResultVisibility === 'function') {
-                applyStudentResultVisibility();
-            }
         }
 
         function renderQuestion() {
             answered = false;
             const q = currentQuestions[currentIndex];
+            const questionText = extractQuestionText(q);
+            const opts = extractQuestionOptions(q);
+
             document.getElementById('feedback-card').classList.add('hidden');
             document.getElementById('quiz-score').textContent = score;
             document.getElementById('quiz-streak').textContent = streak;
@@ -937,20 +950,20 @@ function getCurrentQuizLayout() {
             document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
             document.getElementById('question-badge').textContent = `السؤال ${currentIndex + 1}`;
             document.getElementById('subject-badge').textContent = currentSubject.name;
-            document.getElementById('question-text').textContent = q.text;
+            document.getElementById('question-text').textContent = questionText;
 
             const container = document.getElementById('options-container');
             container.innerHTML = '';
             const letters = ['أ', 'ب', 'ج', 'د'];
 
-            q.options.forEach((opt, idx) => {
+            opts.forEach((opt, idx) => {
                 if (!opt.text) return;
                 const btn = document.createElement('button');
                 btn.className = "option-btn w-full bg-white hover:bg-indigo-50/60 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-4 flex items-center justify-between text-right shadow-sm";
-                btn.onclick = () => checkAnswer(idx);
+                btn.onclick = () => checkAnswer(opt.index !== undefined ? opt.index : idx);
                 btn.innerHTML = `
                     <div class="flex items-center gap-3.5">
-                        <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-black text-sm flex items-center justify-center border border-slate-200">${letters[idx]}</span>
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-black text-sm flex items-center justify-center border border-slate-200">${letters[idx] || (idx + 1)}</span>
                         <span class="text-xl">${opt.icon || q.icon || '🔹'}</span>
                         <span class="font-bold text-slate-800 text-base md:text-lg">${opt.text}</span>
                     </div>
@@ -964,12 +977,16 @@ function getCurrentQuizLayout() {
             if (answered) return;
             answered = true;
             const q = currentQuestions[currentIndex];
+            const opts = extractQuestionOptions(q);
+            const correctIdx = getCorrectOptionIndex(q, opts);
             const btns = document.querySelectorAll('.option-btn');
-            const isCorrect = idx === q.correctIndex;
+            const isCorrect = idx === correctIdx;
 
             if (isCorrect) {
                 playSound('correct');
-                correctCount++; score += 10 + (streak * 2); streak++;
+                correctCount++;
+                score += getPointsForCorrectAnswer(streak);
+                streak++;
                 confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
                 btns[idx].className = "option-btn w-full bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 flex items-center justify-between text-right shadow-md";
                 btns[idx].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl animate-bounce-short"></i>`;
@@ -978,9 +995,9 @@ function getCurrentQuizLayout() {
                 streak = 0;
                 btns[idx].className = "option-btn w-full bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 flex items-center justify-between text-right shadow-md animate-shake";
                 btns[idx].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-500 text-xl"></i>`;
-                if (btns[q.correctIndex]) {
-                    btns[q.correctIndex].className = "option-btn w-full bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-4 flex items-center justify-between text-right shadow-sm";
-                    btns[q.correctIndex].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>`;
+                if (btns[correctIdx]) {
+                    btns[correctIdx].className = "option-btn w-full bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-4 flex items-center justify-between text-right shadow-sm";
+                    btns[correctIdx].querySelector('.status-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>`;
                 }
             }
 
@@ -1017,7 +1034,7 @@ function getCurrentQuizLayout() {
             else finishQuiz();
         }
 
-    function applyStudentResultVisibility() {
+        function applyStudentResultVisibility() {
             const mode = (typeof quizRuntimeConfig !== 'undefined' && quizRuntimeConfig.resultView)
                 ? quizRuntimeConfig.resultView
                 : 'full_review';
@@ -1095,6 +1112,7 @@ function getCurrentQuizLayout() {
                 statusEl.textContent = 'تعذر الوصول إلى الشيت لتسجيل الدرجة';
             }
         }
+
         function quitQuiz() {
             playSound('click');
             document.getElementById('quiz-screen').classList.add('hidden');
@@ -1102,7 +1120,6 @@ function getCurrentQuizLayout() {
             document.getElementById('category-screen').classList.remove('hidden');
             renderSubjects();
         }
-
         // --- إدارة المعلم ---
         function populateSubjectSelects() {
             const filterSel = document.getElementById('teacher-filter-subject');
