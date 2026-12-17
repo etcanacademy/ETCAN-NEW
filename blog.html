@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog & Ressources — ETCAN Académie</title>
+  <title>Blog &amp; Ressources — ETCAN Académie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -23,7 +23,7 @@
       --radius: 16px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -270,6 +270,15 @@
       let allPosts = [];
       let activeCategory = "all";
 
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       function formatDate(isoDate) {
         if (!isoDate) return "";
         const date = new Date(isoDate);
@@ -311,15 +320,15 @@
             <article class="post-card">
               <div>
                 <div class="post-meta">
-                  <span class="post-category">${post.category || "Article"}</span>
-                  <time datetime="${post.date || ""}">${formatDate(post.date)}</time>
+                  <span class="post-category">${escapeHtml(post.category || "Article")}</span>
+                  <time datetime="${escapeHtml(post.date || "")}">${escapeHtml(formatDate(post.date))}</time>
                 </div>
-                <h2>${post.title}</h2>
-                <p class="post-excerpt">${post.excerpt || ""}</p>
+                <h2>${escapeHtml(post.title || "Sans titre")}</h2>
+                <p class="post-excerpt">${escapeHtml(post.excerpt || "")}</p>
               </div>
               <div class="post-footer">
-                <span class="post-level">${post.level || ""}</span>
-                <a href="${post.url}" class="post-link">Lire l'article &rarr;</a>
+                <span class="post-level">${escapeHtml(post.level || "")}</span>
+                <a href="${escapeHtml(post.url || "#")}" class="post-link">Lire l'article &rarr;</a>
               </div>
             </article>
           `
