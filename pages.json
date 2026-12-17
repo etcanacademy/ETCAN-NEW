@@ -4,21 +4,21 @@
         "path":  "ar/aqsam_joumla.html",
         "folder":  "ar",
         "url":  "https://academie.etcan.fr/ar/aqsam_joumla.html",
-        "updated":  "2026-11-23 00:26"
+        "updated":  "2026-12-17 23:14"
     },
     {
         "name":  "joumla_ismiya",
         "path":  "ar/joumla_ismiya.html",
         "folder":  "ar",
         "url":  "https://academie.etcan.fr/ar/joumla_ismiya.html",
-        "updated":  "2026-12-13 13:26"
+        "updated":  "2026-12-17 23:16"
     },
     {
         "name":  "phrase%7Fjoumla%20ismiya",
         "path":  "ar/phrase%7Fjoumla%20ismiya.html",
         "folder":  "ar",
         "url":  "https://academie.etcan.fr/ar/phrase%257Fjoumla%2520ismiya.html",
-        "updated":  "2026-12-13 13:26"
+        "updated":  "2026-12-17 23:16"
     },
     {
         "name":  "lawha",
@@ -32,35 +32,35 @@
         "path":  "disponibilites.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/disponibilites.html",
-        "updated":  "2026-12-01 22:58"
+        "updated":  "2026-12-17 23:22"
     },
     {
         "name":  "phrase_joumla_ismiya",
         "path":  "DOC/phrase_joumla_ismiya.html",
         "folder":  "DOC",
         "url":  "https://academie.etcan.fr/DOC/phrase_joumla_ismiya.html",
-        "updated":  "2026-12-13 13:26"
+        "updated":  "2026-12-17 23:21"
     },
     {
         "name":  "exam",
         "path":  "exam.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/exam.html",
-        "updated":  "2026-12-17 13:47"
+        "updated":  "2026-12-17 23:22"
     },
     {
         "name":  "loobah",
         "path":  "gm/loobah.html",
         "folder":  "gm",
         "url":  "https://academie.etcan.fr/gm/loobah.html",
-        "updated":  "2026-11-18 22:14"
+        "updated":  "2026-12-17 23:21"
     },
     {
         "name":  "moussabaqat",
         "path":  "gm/moussabaqat.html",
         "folder":  "gm",
         "url":  "https://academie.etcan.fr/gm/moussabaqat.html",
-        "updated":  "2026-11-18 23:13"
+        "updated":  "2026-12-17 23:21"
     },
     {
         "name":  "gestion_seance",
@@ -88,7 +88,7 @@
         "path":  "index.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/index.html",
-        "updated":  "2026-12-17 19:30"
+        "updated":  "2026-12-17 23:21"
     },
     {
         "name":  "index1",
@@ -102,6 +102,6 @@
         "path":  "InscriptionForm.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/InscriptionForm.html",
-        "updated":  "2026-12-01 22:58"
+        "updated":  "2026-12-17 23:19"
     }
 ]
