@@ -210,12 +210,25 @@ if (!isHomePage) {
       panel.style.cssText =
         "max-width:1140px;margin:28px auto 0;padding:16px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
 
-      const linksHtml = pages
-        .map(
-          (p) =>
-            `<li style="margin:6px 0;"><a href="${p.url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${p.title}</a></li>`
-        )
+  const linksHtml = pages
+        .map((p) => {
+          const title =
+            typeof p === "string"
+              ? p
+              : p.title || p.titre || p.name || p.nom || p.label || "";
+          const url =
+            typeof p === "string"
+              ? p
+              : p.url || p.href || p.link || p.lien || p.path || "#";
+
+          if (!title && !url) return "";
+
+          return `<li style="margin:6px 0;"><a href="${url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${title || url}</a></li>`;
+        })
+        .filter(Boolean)
         .join("");
+
+      if (!linksHtml) return;
 
       panel.innerHTML = `
         <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:8px;">
