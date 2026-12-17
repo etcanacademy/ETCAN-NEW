@@ -189,6 +189,8 @@
           <a href="${ROOT}/#parcours">Parcours</a>
           <a href="${ROOT}/#avantages">Pourquoi ETCAN</a>
           <a href="${ROOT}/#etapes">Comment démarrer</a>
+          <a href="${ROOT}/temoignages.html">Témoignages</a>
+          <a href="${ROOT}/contact.html">Contact</a>
           <a href="${ROOT}/#faq">FAQ</a>
           <a href="${ROOT}/#inscription">Inscription</a>
         </nav>

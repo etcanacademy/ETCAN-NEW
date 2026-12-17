@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Témoignages — ETCAN Académie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #fbf8f1;
+      --surface: #ffffff;
+      --primary: #0b3b28;
+      --text: #1d2621;
+      --muted: #4e5b53;
+      --border: #e6dfd1;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .page-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 32px;
+    }
+    .page-head h1 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: clamp(28px, 4vw, 38px);
+    }
+    .page-head p { margin: 0; color: var(--muted); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f4efe3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .quote { margin: 0 0 14px; color: var(--text); }
+    .author { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+    .role { font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-head">
+      <h1>Témoignages des familles</h1>
+      <p>Retours d'expérience sur l'accompagnement en Coran, langue arabe et tarbiya à ETCAN Académie.</p>
+    </section>
+
+    <div class="filters" id="filters">
+      <button type="button" class="filter-btn is-active" data-pole="all">Tous</button>
+      <button type="button" class="filter-btn" data-pole="Langue arabe">Langue arabe</button>
+      <button type="button" class="filter-btn" data-pole="Coran">Coran</button>
+      <button type="button" class="filter-btn" data-pole="Tarbiya">Tarbiya</button>
+    </div>
+
+    <section class="grid" id="testimonialsGrid">
+      <article class="card" data-pole="Langue arabe">
+        <span class="tag">Langue arabe</span>
+        <p class="quote">« Des explications claires et progressives, mon enfant a repris confiance pour lire et comprendre. »</p>
+        <div class="author">Parent d'élève</div>
+        <div class="role">Cours en ligne — France</div>
+      </article>
+      <article class="card" data-pole="Coran">
+        <span class="tag">Coran</span>
+        <p class="quote">« Un rythme respectueux et régulier qui s'intègre facilement dans l'emploi du temps familial. »</p>
+        <div class="author">Famille inscrite</div>
+        <div class="role">Révision &amp; mémorisation</div>
+      </article>
+      <article class="card" data-pole="Tarbiya">
+        <span class="tag">Tarbiya</span>
+        <p class="quote">« Un cadre bienveillant où l'apprentissage reste vivant, sans pression inutile. »</p>
+        <div class="author">Parent accompagnant</div>
+        <div class="role">Parcours découverte</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll(".filter-btn"));
+      const cards = Array.from(document.querySelectorAll("#testimonialsGrid .card"));
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          buttons.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const pole = btn.getAttribute("data-pole");
+          cards.forEach((card) => {
+            card.style.display =
+              pole === "all" || card.getAttribute("data-pole") === pole ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+
+  <script src="/etcan-layout.js" defer></script>
+</body>
+</html>

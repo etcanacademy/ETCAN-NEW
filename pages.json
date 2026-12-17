@@ -28,6 +28,13 @@
         "updated":  "2026-12-18 00:09"
     },
     {
+        "name":  "contact",
+        "path":  "contact.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/contact.html",
+        "updated":  "2026-12-18 00:37"
+    },
+    {
         "name":  "lawha",
         "path":  "cr/lawha.html",
         "folder":  "cr",
@@ -81,7 +88,7 @@
         "path":  "index.html",
         "folder":  "root",
         "url":  "https://academie.etcan.fr/index.html",
-        "updated":  "2026-12-18 00:24"
+        "updated":  "2026-12-18 00:36"
     },
     {
         "name":  "InscriptionForm",
@@ -89,5 +96,12 @@
         "folder":  "root",
         "url":  "https://academie.etcan.fr/InscriptionForm.html",
         "updated":  "2026-12-17 23:19"
+    },
+    {
+        "name":  "temoignages",
+        "path":  "temoignages.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/temoignages.html",
+        "updated":  "2026-12-18 00:37"
     }
 ]

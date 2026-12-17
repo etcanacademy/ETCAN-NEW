@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contactez-nous — ETCAN Académie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #fbf8f1;
+      --surface: #ffffff;
+      --primary: #0b3b28;
+      --text: #1d2621;
+      --muted: #4e5b53;
+      --border: #e6dfd1;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .page-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .page-head h1 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: clamp(28px, 4vw, 38px);
+    }
+    .page-head p { margin: 0; color: var(--muted); }
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: grid;
+      gap: 16px;
+    }
+    label { font-weight: 600; font-size: 14px; color: var(--primary); display: block; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      background: #fffdf9;
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-head">
+      <h1>Contactez-nous</h1>
+      <p>Une question sur les parcours, les horaires ou l'inscription ? Écrivez à l'équipe ETCAN Académie.</p>
+    </section>
+
+    <form class="contact-box" action="https://formspree.io/f/VOTRE_ID_FORMSPREE" method="POST">
+      <div>
+        <label for="nom">Nom complet</label>
+        <input id="nom" name="nom" type="text" required placeholder="Votre nom" />
+      </div>
+      <div>
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" required placeholder="exemple@domaine.fr" />
+      </div>
+      <div>
+        <label for="sujet">Sujet</label>
+        <select id="sujet" name="sujet">
+          <option value="Inscription">Demande d'inscription</option>
+          <option value="Langue arabe">Cours de langue arabe</option>
+          <option value="Coran">Accompagnement Coran</option>
+          <option value="Autre">Autre question</option>
+        </select>
+      </div>
+      <div>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" required placeholder="Précisez le niveau, l'âge ou vos disponibilités..."></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Envoyer le message</button>
+        <a class="btn-wa" href="https://wa.me/VOTRE_NUMERO_WHATSAPP_BUSINESS" target="_blank" rel="noopener noreferrer">
+          Écrire sur WhatsApp Business
+        </a>
+      </div>
+    </form>
+  </main>
+
+  <script src="/etcan-layout.js" defer></script>
+</body>
+</html>
