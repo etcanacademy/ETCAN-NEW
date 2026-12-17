@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog & Ressources — ETCAN Académie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #fbf8f1;
+      --surface: #ffffff;
+      --primary: #0b3b28;
+      --primary-hover: #082b1d;
+      --accent: #c59b27;
+      --text: #1d2621;
+      --muted: #4e5b53;
+      --border: #e6dfd1;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .blog-hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 36px;
+    }
+
+    .blog-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #e9f2ee;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .blog-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    .blog-hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .blog-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+      background: var(--surface);
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fffdf9;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(11, 59, 40, 0.08);
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .post-category {
+      background: #f4efe3;
+      color: var(--primary);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .post-card h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--primary);
+    }
+
+    .post-excerpt {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #f0ebe0;
+      font-size: 13px;
+    }
+
+    .post-level {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .post-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .post-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="blog-hero">
+      <span class="blog-badge">Blog &amp; Fiches</span>
+      <h1>Articles, leçons et conseils pour les familles</h1>
+      <p>
+        Retrouvez les nouvelles fiches de langue arabe, les rappels de Coran et les conseils
+        pédagogiques d'ETCAN Académie.
+      </p>
+    </section>
+
+    <section class="blog-controls" aria-label="Recherche et filtres">
+      <input
+        type="search"
+        id="blogSearch"
+        class="search-box"
+        placeholder="Rechercher un article, une règle de grammaire, un niveau..."
+        aria-label="Rechercher un article"
+      />
+      <div class="filter-row" id="blogFilters">
+        <button type="button" class="filter-btn is-active" data-category="all">Tout</button>
+        <button type="button" class="filter-btn" data-category="Grammaire">Grammaire</button>
+        <button type="button" class="filter-btn" data-category="Coran">Coran</button>
+        <button type="button" class="filter-btn" data-category="Tarbiya">Tarbiya</button>
+        <button type="button" class="filter-btn" data-category="Conseils parents">Conseils parents</button>
+      </div>
+    </section>
+
+    <section class="blog-grid" id="blogGrid" aria-live="polite">
+      <div class="empty-state">Chargement des articles...</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const grid = document.getElementById("blogGrid");
+      const searchInput = document.getElementById("blogSearch");
+      const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+      let allPosts = [];
+      let activeCategory = "all";
+
+      function formatDate(isoDate) {
+        if (!isoDate) return "";
+        const date = new Date(isoDate);
+        if (isNaN(date.getTime())) return isoDate;
+        return date.toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      }
+
+      function renderPosts() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        const filtered = allPosts.filter((post) => {
+          const matchesCategory =
+            activeCategory === "all" || post.category === activeCategory;
+          const haystack = [
+            post.title || "",
+            post.excerpt || "",
+            post.category || "",
+            post.level || ""
+          ]
+            .join(" ")
+            .toLowerCase();
+          const matchesQuery = !query || haystack.includes(query);
+          return matchesCategory && matchesQuery;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state">Aucun article ne correspond à votre recherche.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (post) => `
+            <article class="post-card">
+              <div>
+                <div class="post-meta">
+                  <span class="post-category">${post.category || "Article"}</span>
+                  <time datetime="${post.date || ""}">${formatDate(post.date)}</time>
+                </div>
+                <h2>${post.title}</h2>
+                <p class="post-excerpt">${post.excerpt || ""}</p>
+              </div>
+              <div class="post-footer">
+                <span class="post-level">${post.level || ""}</span>
+                <a href="${post.url}" class="post-link">Lire l'article &rarr;</a>
+              </div>
+            </article>
+          `
+          )
+          .join("");
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          filterButtons.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          activeCategory = btn.getAttribute("data-category");
+          renderPosts();
+        });
+      });
+
+      searchInput.addEventListener("input", renderPosts);
+
+      fetch("/blog-posts.json", { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("Erreur de chargement");
+          return res.json();
+        })
+        .then((data) => {
+          allPosts = Array.isArray(data)
+            ? data.sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+            : [];
+          renderPosts();
+        })
+        .catch(() => {
+          grid.innerHTML =
+            '<div class="empty-state">Impossible de charger les articles pour le moment. Vérifiez que <code>/blog-posts.json</code> est bien présent à la racine.</div>';
+        });
+    })();
+  </script>
+
+  <!-- Injection automatique du header, footer et favicon -->
+  <script src="/etcan-layout.js" defer></script>
+</body>
+</html>

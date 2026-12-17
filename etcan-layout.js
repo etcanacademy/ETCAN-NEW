@@ -156,7 +156,8 @@
         </button>
 
         <nav class="etcan-nav" id="etcanNavLinks" aria-label="Navigation principale">
-          <a href="${ROOT}/#parcours">Les 3 parcours</a>
+          <a href="${ROOT}/blog.html">Blog</a>
+          <a href="${ROOT}/#parcours">Parcours</a>
           <a href="${ROOT}/#avantages">Pourquoi ETCAN</a>
           <a href="${ROOT}/#etapes">Comment démarrer</a>
           <a href="${ROOT}/#faq">FAQ</a>
@@ -189,3 +190,41 @@
     document.body.appendChild(footer);
   }
 })();
+
+/* 5. Affichage dynamique des pages récentes hors index.html */
+const isHomePage =
+  window.location.pathname === "/" ||
+  window.location.pathname.endsWith("/index.html");
+
+if (!isHomePage) {
+  fetch("/pages.json", { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : []))
+    .then((pages) => {
+      if (!Array.isArray(pages) || pages.length === 0) return;
+
+      const footer = document.querySelector("footer[data-etcan-footer]");
+      if (!footer) return;
+
+      const panel = document.createElement("section");
+      panel.setAttribute("aria-label", "Pages récentes");
+      panel.style.cssText =
+        "max-width:1140px;margin:28px auto 0;padding:16px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
+
+      const linksHtml = pages
+        .map(
+          (p) =>
+            `<li style="margin:6px 0;"><a href="${p.url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${p.title}</a></li>`
+        )
+        .join("");
+
+      panel.innerHTML = `
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:8px;">
+          Autres pages &amp; leçons
+        </div>
+        <ul style="list-style:none;padding:0;margin:0;">${linksHtml}</ul>
+      `;
+
+      footer.parentNode.insertBefore(panel, footer);
+    })
+    .catch(() => {});
+}

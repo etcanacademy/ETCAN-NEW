@@ -21,6 +21,13 @@
         "updated":  "2026-12-17 23:16"
     },
     {
+        "name":  "blog",
+        "path":  "blog.html",
+        "folder":  "root",
+        "url":  "https://academie.etcan.fr/blog.html",
+        "updated":  "2026-12-17 23:52"
+    },
+    {
         "name":  "lawha",
         "path":  "cr/lawha.html",
         "folder":  "cr",
@@ -43,24 +50,10 @@
     },
     {
         "name":  "exam",
-        "path":  "exam.html",
-        "folder":  "root",
-        "url":  "https://academie.etcan.fr/exam.html",
+        "path":  "gm/exam.html",
+        "folder":  "gm",
+        "url":  "https://academie.etcan.fr/gm/exam.html",
         "updated":  "2026-12-17 23:22"
-    },
-    {
-        "name":  "loobah",
-        "path":  "gm/loobah.html",
-        "folder":  "gm",
-        "url":  "https://academie.etcan.fr/gm/loobah.html",
-        "updated":  "2026-12-17 23:21"
-    },
-    {
-        "name":  "moussabaqat",
-        "path":  "gm/moussabaqat.html",
-        "folder":  "gm",
-        "url":  "https://academie.etcan.fr/gm/moussabaqat.html",
-        "updated":  "2026-12-17 23:21"
     },
     {
         "name":  "gestion_seance",

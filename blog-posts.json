@@ -1,0 +1,29 @@
+[
+  {
+    "id": "joumla-ismiya",
+    "title": "La phrase nominale (الجملة الاسمية)",
+    "category": "Grammaire",
+    "level": "Débutant",
+    "date": "2026-12-17",
+    "excerpt": "Comprendre le Mubtada et le Khabar avec des exemples simples et leur traduction en français.",
+    "url": "/ar/phrase%257Fjoumla%2520ismiya"
+  },
+  {
+    "id": "exemple-coran",
+    "title": "Conseils pour une révision du Coran régulière à la maison",
+    "category": "Coran",
+    "level": "Tous niveaux",
+    "date": "2026-12-10",
+    "excerpt": "Une méthode douce en 10 minutes par jour pour ancrer la mémorisation sans surcharge.",
+    "url": "/#parcours"
+  },
+  {
+    "id": "exemple-tarbiya",
+    "title": "Accompagner son enfant avec bienveillance dans l'apprentissage de l'arabe",
+    "category": "Conseils parents",
+    "level": "Parents",
+    "date": "2026-12-05",
+    "excerpt": "Comment encourager la régularité et la confiance en soi entre deux séances en ligne.",
+    "url": "/#avantages"
+  }
+]
