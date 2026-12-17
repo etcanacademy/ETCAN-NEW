@@ -753,6 +753,60 @@ function getCurrentQuizLayout() {
             return getCurrentQuizLayout() === 'single_page';
         }
 
+ function extractQuestionText(q) {
+            if (!q || typeof q !== 'object') return '';
+            const candidates = [
+                q.question,
+                q.q,
+                q.text,
+                q.prompt,
+                q.label,
+                q.title,
+                q.statement
+            ];
+            for (const val of candidates) {
+                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                    return String(val).trim();
+                }
+            }
+            return '';
+        }
+
+        function extractQuestionOptions(q) {
+            const letters = ['A', 'B', 'C', 'D'];
+            if (!q || typeof q !== 'object') return [];
+
+            // إذا كانت الخيارات مصفوفة مثل q.options أو q.choices
+            const arr = Array.isArray(q.options) ? q.options
+                      : Array.isArray(q.choices) ? q.choices
+                      : null;
+            if (arr) {
+                return arr
+                    .map((val, idx) => ({
+                        letter: letters[idx] || String(idx + 1),
+                        text: String(val ?? '').trim()
+                    }))
+                    .filter(item => item.text !== '');
+            }
+
+            // إذا كانت أعمدة منفصلة بمسميات متعددة
+            const groups = [
+                [q.optionA, q.optionB, q.optionC, q.optionD],
+                [q.a, q.b, q.c, q.d],
+                [q.choiceA, q.choiceB, q.choiceC, q.choiceD]
+            ];
+            for (const group of groups) {
+                const parsed = group
+                    .map((val, idx) => ({
+                        letter: letters[idx],
+                        text: String(val ?? '').trim()
+                    }))
+                    .filter(item => item.text !== '');
+                if (parsed.length) return parsed;
+            }
+            return [];
+        }
+
         function startQuiz(subjectId) {
             playSound('click');
             currentSubject = subjects.find(s => s.id === subjectId);
@@ -761,7 +815,7 @@ function getCurrentQuizLayout() {
             currentQuestions = allPool.filter(q =>
                 q &&
                 q.subjectId === subjectId &&
-                String(q.question || '').trim() !== ''
+                extractQuestionText(q) !== ''
             );
 
             if (!currentQuestions.length) {
@@ -790,23 +844,20 @@ function getCurrentQuizLayout() {
             if (!container) return;
 
             if (qEl) {
-                qEl.textContent = `اختبار (${currentQuestions.length} أسئلة) — ${currentSubject ? currentSubject.name : ''}`;
+                qEl.textContent = `اختبار شامل (${currentQuestions.length} أسئلة) — ${currentSubject ? currentSubject.name : ''}`;
             }
             if (progEl) {
                 progEl.textContent = `الكل (${currentQuestions.length})`;
             }
 
             container.innerHTML = '';
-            const letters = ['A', 'B', 'C', 'D'];
             let renderedCount = 0;
 
             currentQuestions.forEach((q, idx) => {
-                const questionText = String(q.question || '').trim();
-                const opts = [q.optionA, q.optionB, q.optionC, q.optionD]
-                    .map((val, oIdx) => ({ letter: letters[oIdx], text: String(val ?? '').trim() }))
-                    .filter(item => item.text !== '');
+                const questionText = extractQuestionText(q);
+                const opts = extractQuestionOptions(q);
 
-                if (!questionText || !opts.length) return;
+                if (!questionText) return;
                 renderedCount++;
 
                 const card = document.createElement('div');
@@ -839,7 +890,7 @@ function getCurrentQuizLayout() {
             });
 
             if (renderedCount === 0) {
-                container.innerHTML = '<div class="text-center text-sm font-bold text-rose-600 py-6">تعذر عرض الأسئلة لأن نص السؤال أو الخيارات فارغ.</div>';
+                container.innerHTML = '<div class="text-center text-sm font-bold text-rose-600 py-6">تعذر قراءة نص الأسئلة من الكائنات المحمّلة.</div>';
                 return;
             }
 
@@ -849,7 +900,7 @@ function getCurrentQuizLayout() {
             submitBtn.className = 'w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-2xl shadow transition';
             submitBtn.onclick = submitSinglePageQuiz;
             container.appendChild(submitBtn);
-        }
+        }    
         function submitSinglePageQuiz() {
             score = 0;
             streak = 0;
