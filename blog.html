@@ -136,17 +136,139 @@
       color: #ffffff;
     }
 
-    .blog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 22px;
+    .section-block {
+      margin-bottom: 40px;
     }
 
-    .post-card {
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .section-subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* الإطار الخاص بالمقالات الحديثة لكل تبويب */
+    .latest-tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .tab-latest-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-latest-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+
+    .tab-latest-count {
+      background: #f4efe3;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .latest-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .latest-mini-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fffdf9;
+      border: 1px solid #efe9dc;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .latest-mini-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .latest-mini-card strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .latest-mini-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* جميع المقالات مبوبة في الأسفل */
+    .archive-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .archive-group {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
+    }
+
+    .archive-group-title {
+      margin: 0 0 16px;
+      font-size: 18px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .post-card {
+      background: #fffdf9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -163,7 +285,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 12.5px;
       color: var(--muted);
     }
@@ -176,16 +298,16 @@
       border-radius: 999px;
     }
 
-    .post-card h2 {
-      margin: 0 0 10px;
-      font-size: 19px;
+    .post-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
       line-height: 1.35;
       color: var(--primary);
     }
 
     .post-excerpt {
-      margin: 0 0 18px;
-      font-size: 14.5px;
+      margin: 0 0 16px;
+      font-size: 14px;
       color: var(--muted);
     }
 
@@ -194,7 +316,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid #f0ebe0;
       font-size: 13px;
     }
@@ -218,9 +340,8 @@
     }
 
     .empty-state {
-      grid-column: 1 / -1;
       text-align: center;
-      padding: 48px 20px;
+      padding: 40px 20px;
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
@@ -253,19 +374,52 @@
         <button type="button" class="filter-btn" data-category="Coran">Coran</button>
         <button type="button" class="filter-btn" data-category="Tarbiya">Tarbiya</button>
         <button type="button" class="filter-btn" data-category="Conseils parents">Conseils parents</button>
+        <button type="button" class="filter-btn" data-category="Jeux éducatifs">Jeux éducatifs</button>
+        <button type="button" class="filter-btn" data-category="Autres pages">Autres pages</button>
       </div>
     </section>
 
-    <section class="blog-grid" id="blogGrid" aria-live="polite">
-      <div class="empty-state">Chargement des articles...</div>
+    <!-- 1. الإطار الخاص بالمقالات الحديثة لكل تبويب -->
+    <section class="section-block" aria-labelledby="latestHeading">
+      <div class="section-header">
+        <h2 id="latestHeading">À la une par thématique</h2>
+        <span class="section-subtitle">Derniers ajouts dans chaque onglet</span>
+      </div>
+      <div class="latest-tabs-grid" id="latestByTab" aria-live="polite">
+        <div class="empty-state">Chargement des nouveautés...</div>
+      </div>
+    </section>
+
+    <!-- 2. جميع المقالات مبوبة في الأسفل -->
+    <section class="section-block" aria-labelledby="archiveHeading">
+      <div class="section-header">
+        <h2 id="archiveHeading">Toutes les publications par catégorie</h2>
+        <span class="section-subtitle" id="archiveCount"></span>
+      </div>
+      <div class="archive-groups" id="archiveGroups" aria-live="polite">
+        <div class="empty-state">Chargement des articles...</div>
+      </div>
     </section>
   </main>
 
   <script>
     (function () {
-      const grid = document.getElementById("blogGrid");
+      const LATEST_PER_TAB = 2; // عدد المقالات الحديثة داخل إطار كل تبويب
+
+      const latestContainer = document.getElementById("latestByTab");
+      const archiveContainer = document.getElementById("archiveGroups");
+      const archiveCount = document.getElementById("archiveCount");
       const searchInput = document.getElementById("blogSearch");
       const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+      const CATEGORY_ORDER = [
+        "Grammaire",
+        "Coran",
+        "Tarbiya",
+        "Conseils parents",
+        "Jeux éducatifs",
+        "Autres pages"
+      ];
 
       let allPosts = [];
       let activeCategory = "all";
@@ -279,28 +433,123 @@
           .replace(/'/g, "&#39;");
       }
 
+      function normalizeCategory(rawCat, folder) {
+        const val = String(rawCat || folder || "").trim();
+        const lower = val.toLowerCase();
+        if (lower === "tr" || lower === "tarbiya") return "Tarbiya";
+        if (lower === "ar" || lower === "langue arabe" || lower === "grammaire") return "Grammaire";
+        if (lower === "coran" || lower === "quran") return "Coran";
+        if (lower === "conseils parents" || lower === "parents") return "Conseils parents";
+        if (lower === "games" || lower === "jeux éducatifs") return "Jeux éducatifs";
+        return val || "Autres pages";
+      }
+
+      function normalizeUrl(url, path) {
+        const raw = String(url || path || "#").trim();
+        if (/^https?:\/\//i.test(raw)) {
+          try {
+            return new URL(raw).pathname || "/";
+          } catch (_) {
+            return raw;
+          }
+        }
+        return raw.startsWith("/") ? raw : "/" + raw;
+      }
+
       function formatDate(isoDate) {
         if (!isoDate) return "";
         const date = new Date(isoDate);
         if (isNaN(date.getTime())) return isoDate;
         return date.toLocaleDateString("fr-FR", {
           day: "numeric",
-          month: "long",
+          month: "short",
           year: "numeric"
         });
       }
 
-      function renderPosts() {
+      function mergeSources(blogPosts, pagesIndex) {
+        const map = new Map();
+
+        const addItem = (item, isBlogMeta) => {
+          const url = normalizeUrl(item.url || item.fullUrl, item.path);
+          if (!url || url === "/") return;
+          const key = url.toLowerCase();
+          const category = normalizeCategory(item.category, item.folder);
+          const date = item.date || item.updated || "";
+          const title = item.title || item.titre || item.name || url.split("/").pop().replace(/\.html$/i, "");
+
+          const existing = map.get(key);
+          map.set(key, {
+            title: isBlogMeta && item.title ? item.title : (existing ? existing.title : title),
+            url,
+            category: isBlogMeta && item.category ? category : (existing ? existing.category : category),
+            date: date || (existing ? existing.date : ""),
+            excerpt: item.excerpt || (existing ? existing.excerpt : ""),
+            level: item.level || (existing ? existing.level : "")
+          });
+        };
+
+        if (Array.isArray(pagesIndex)) {
+          pagesIndex.forEach((p) => addItem(p, false));
+        }
+        if (Array.isArray(blogPosts)) {
+          blogPosts.forEach((p) => addItem(p, true));
+        }
+
+        return Array.from(map.values()).sort((a, b) =>
+          String(b.date || "").localeCompare(String(a.date || ""))
+        );
+      }
+
+      function groupPosts(posts) {
+        const map = new Map();
+        posts.forEach((post) => {
+          const cat = post.category || "Autres pages";
+          if (!map.has(cat)) map.set(cat, []);
+          map.get(cat).push(post);
+        });
+
+        const orderedKeys = [
+          ...CATEGORY_ORDER.filter((k) => map.has(k)),
+          ...Array.from(map.keys()).filter((k) => !CATEGORY_ORDER.includes(k))
+        ];
+
+        return orderedKeys.map((category) => ({
+          category,
+          items: map.get(category)
+        }));
+      }
+
+      function renderPostCard(post) {
+        return `
+          <article class="post-card">
+            <div>
+              <div class="post-meta">
+                <span class="post-category">${escapeHtml(post.category)}</span>
+                <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time>
+              </div>
+              <h3>${escapeHtml(post.title)}</h3>
+              <p class="post-excerpt">${escapeHtml(post.excerpt || "Fiche & ressource pédagogique ETCAN Académie.")}</p>
+            </div>
+            <div class="post-footer">
+              <span class="post-level">${escapeHtml(post.level || "Tous niveaux")}</span>
+              <a href="${escapeHtml(post.url)}" class="post-link">Lire l'article &rarr;</a>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderView() {
         const query = searchInput.value.trim().toLowerCase();
 
         const filtered = allPosts.filter((post) => {
           const matchesCategory =
             activeCategory === "all" || post.category === activeCategory;
           const haystack = [
-            post.title || "",
-            post.excerpt || "",
-            post.category || "",
-            post.level || ""
+            post.title,
+            post.excerpt,
+            post.category,
+            post.level
           ]
             .join(" ")
             .toLowerCase();
@@ -309,29 +558,58 @@
         });
 
         if (filtered.length === 0) {
-          grid.innerHTML =
+          latestContainer.innerHTML =
+            '<div class="empty-state">Aucun article récent pour ce filtre.</div>';
+          archiveContainer.innerHTML =
             '<div class="empty-state">Aucun article ne correspond à votre recherche.</div>';
+          archiveCount.textContent = "0 publication";
           return;
         }
 
-        grid.innerHTML = filtered
-          .map(
-            (post) => `
-            <article class="post-card">
-              <div>
-                <div class="post-meta">
-                  <span class="post-category">${escapeHtml(post.category || "Article")}</span>
-                  <time datetime="${escapeHtml(post.date || "")}">${escapeHtml(formatDate(post.date))}</time>
+        const groups = groupPosts(filtered);
+
+        // 1. الإطار الخاص بالمقالات الحديثة لكل تبويب
+        latestContainer.innerHTML = groups
+          .map((group) => {
+            const recentItems = group.items.slice(0, LATEST_PER_TAB);
+            const miniCards = recentItems
+              .map(
+                (item) => `
+                  <a href="${escapeHtml(item.url)}" class="latest-mini-card">
+                    <strong>${escapeHtml(item.title)}</strong>
+                    <div class="latest-mini-meta">${escapeHtml(formatDate(item.date) || "Nouveau")}</div>
+                  </a>
+                `
+              )
+              .join("");
+
+            return `
+              <div class="tab-latest-frame">
+                <div class="tab-latest-title">
+                  <span>${escapeHtml(group.category)}</span>
+                  <span class="tab-latest-count">${group.items.length}</span>
                 </div>
-                <h2>${escapeHtml(post.title || "Sans titre")}</h2>
-                <p class="post-excerpt">${escapeHtml(post.excerpt || "")}</p>
+                <div class="latest-mini-list">${miniCards}</div>
               </div>
-              <div class="post-footer">
-                <span class="post-level">${escapeHtml(post.level || "")}</span>
-                <a href="${escapeHtml(post.url || "#")}" class="post-link">Lire l'article &rarr;</a>
-              </div>
-            </article>
-          `
+            `;
+          })
+          .join("");
+
+        // 2. جميع المقالات مبوبة في الأسفل
+        archiveCount.textContent = `${filtered.length} publication(s) dans ${groups.length} catégorie(s)`;
+        archiveContainer.innerHTML = groups
+          .map(
+            (group) => `
+              <section class="archive-group" aria-label="${escapeHtml(group.category)}">
+                <h3 class="archive-group-title">
+                  <span>${escapeHtml(group.category)}</span>
+                  <span class="tab-latest-count">${group.items.length}</span>
+                </h3>
+                <div class="blog-grid">
+                  ${group.items.map(renderPostCard).join("")}
+                </div>
+              </section>
+            `
           )
           .join("");
       }
@@ -341,27 +619,30 @@
           filterButtons.forEach((b) => b.classList.remove("is-active"));
           btn.classList.add("is-active");
           activeCategory = btn.getAttribute("data-category");
-          renderPosts();
+          renderView();
         });
       });
 
-      searchInput.addEventListener("input", renderPosts);
+      searchInput.addEventListener("input", renderView);
 
-      fetch("/blog-posts.json", { cache: "no-store" })
-        .then((res) => {
-          if (!res.ok) throw new Error("Erreur de chargement");
-          return res.json();
-        })
-        .then((data) => {
-          allPosts = Array.isArray(data)
-            ? data.sort((a, b) => (b.date || "").localeCompare(a.date || ""))
-            : [];
-          renderPosts();
-        })
-        .catch(() => {
-          grid.innerHTML =
-            '<div class="empty-state">Impossible de charger les articles pour le moment. Vérifiez que <code>/blog-posts.json</code> est bien présent à la racine.</div>';
-        });
+      Promise.all([
+        fetch("/blog-posts.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => []),
+        fetch("/pages.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => [])
+      ]).then(([blogData, pagesData]) => {
+        allPosts = mergeSources(blogData, pagesData);
+        if (allPosts.length === 0) {
+          const msg =
+            '<div class="empty-state">Aucun article trouvé. Vérifiez <code>/pages.json</code> ou <code>/blog-posts.json</code>.</div>';
+          latestContainer.innerHTML = msg;
+          archiveContainer.innerHTML = msg;
+          return;
+        }
+        renderView();
+      });
     })();
   </script>
 
