@@ -103,7 +103,8 @@
         font-size: 14.5px;
         font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
       }
-        .etcan-social {
+
+      .etcan-social {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -161,7 +162,11 @@
   }
 
   /* 3. Injection du header en haut du body */
-  if (!document.querySelector("header[data-etcan-header]") && !document.querySelector(".topbar")) {
+  if (
+    document.body &&
+    !document.querySelector("header[data-etcan-header]") &&
+    !document.querySelector(".topbar")
+  ) {
     const header = document.createElement("header");
     header.className = "etcan-topbar";
     header.setAttribute("data-etcan-header", "true");
@@ -207,7 +212,8 @@
       });
     }
   }
-/* 4. Injection du footer en bas du body */
+
+  /* 4. Injection du footer en bas du body */
   let footer = document.querySelector("footer[data-etcan-footer]");
   if (!footer && document.body) {
     footer = document.createElement("footer");
@@ -240,6 +246,15 @@
     window.location.pathname === "/" ||
     window.location.pathname.endsWith("/index.html");
 
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   if (!isHomePage && footer && footer.parentNode) {
     fetch("/pages.json", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : []))
@@ -259,7 +274,7 @@
 
             if (!title && !url) return "";
 
-            return `<li style="margin:6px 0;"><a href="${url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${title || url}</a></li>`;
+            return `<li style="margin:6px 0;"><a href="${escapeHtml(url)}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${escapeHtml(title || url)}</a></li>`;
           })
           .filter(Boolean)
           .join("");
@@ -282,3 +297,4 @@
       })
       .catch(() => {});
   }
+})();
