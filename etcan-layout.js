@@ -241,7 +241,7 @@
     `;
   }
 
-/* 5. Affichage dynamique des pages récentes (groupées par thématique) */
+  /* 5. Affichage dynamique des pages récentes (groupées par thématique) */
   const isHomePage =
     window.location.pathname === "/" ||
     window.location.pathname.endsWith("/index.html");
@@ -269,7 +269,7 @@
           if (!url || url === currentPath) return;
 
           const title = typeof p === "string" ? p : p.title || p.titre || p.name || url;
-          const cat = (typeof p === "object" && p.category) ? p.category : "Autres pages";
+          const cat = typeof p === "object" && p.category ? p.category : "Autres pages";
 
           if (!grouped.has(cat)) grouped.set(cat, []);
           grouped.get(cat).push({ title, url });
@@ -312,3 +312,4 @@
       })
       .catch(() => {});
   }
+})();
