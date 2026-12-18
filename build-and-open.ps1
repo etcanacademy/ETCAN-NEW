@@ -8,27 +8,72 @@ $root = (Get-Location).Path
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 if ($Mode -eq 'IndexOnly' -or $Mode -eq 'All') {
-  $htmlFiles = Get-ChildItem -Path $root -Recurse -Filter '*.html' -File | Where-Object {
-    $_.FullName -notmatch '\\\.git\\' -and
-    $_.FullName -notmatch '\\node_modules\\' -and
-    $_.Name -ne 'pages-index.html'
+  $excludeDirs = @('.git', '.github', 'node_modules', '.wrangler', 'doc', 'docs')
+  $excludeFiles = @(
+    'index.html',
+    '404.html',
+    'contact.html',
+    'blog.html',
+    'temoignages.html',
+    'pages-index.html',
+    'sitemap.html'
+  )
+
+  $categoryLabels = @{
+    'tr'    = 'Tarbiya'
+    'ar'    = 'Langue arabe'
+    'games' = 'Jeux éducatifs'
+    'root'  = 'Autres pages'
   }
 
-  $list = foreach ($file in $htmlFiles) {
-    $rel = $file.FullName.Substring($root.Length).TrimStart('\') -replace '\\', '/'
+  $htmlFiles = Get-ChildItem -Path $root -Recurse -Filter '*.html' -File | Where-Object {
+    $rel = $_.FullName.Substring($root.Length).TrimStart('\', '/') -replace '\\', '/'
     $parts = $rel -split '/'
-    $folder = if ($parts.Length -gt 1) { $parts[0] } else { 'root' }
+    $inExcludedDir = $false
+    if ($parts.Length -gt 1) {
+      foreach ($part in $parts[0..($parts.Length - 2)]) {
+        if ($excludeDirs -contains $part.ToLower()) {
+          $inExcludedDir = $true
+          break
+        }
+      }
+    }
+    (-not $inExcludedDir) -and ($excludeFiles -notcontains $_.Name.ToLower())
+  }
+
+  $list = foreach ($file in ($htmlFiles | Sort-Object LastWriteTime -Descending)) {
+    $rel = $file.FullName.Substring($root.Length).TrimStart('\', '/') -replace '\\', '/'
+    $parts = $rel -split '/'
+    $folderKey = if ($parts.Length -gt 1) { $parts[0].ToLower() } else { 'root' }
+    $category = if ($categoryLabels.ContainsKey($folderKey)) { $categoryLabels[$folderKey] } else { $parts[0] }
     $encoded = ($parts | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+
+    $raw = Get-Content -Path $file.FullName -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    $title = ''
+
+    if ($raw -match '(?is)<h1[^>]*>(.*?)</h1>') {
+      $title = ($matches[1] -replace '<[^>]+>', '' -replace '\s+', ' ').Trim()
+    }
+    if (-not $title -and $raw -match '(?is)<title[^>]*>(.*?)</title>') {
+      $title = ($matches[1] -replace '\s+', ' ').Trim()
+      $title = ($title -replace '\s*[\|\-—]\s*ETCAN.*$', '').Trim()
+    }
+    if (-not $title) {
+      $base = [System.IO.Path]::GetFileNameWithoutExtension($file.Name) -replace '[-_]+', ' '
+      $title = (Get-Culture).TextInfo.ToTitleCase($base.ToLower())
+    }
+
     [PSCustomObject]@{
-      name    = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
-      path    = $rel
-      folder  = $folder
-      url     = 'https://academie.etcan.fr/' + $encoded
-      updated = $file.LastWriteTime.ToString('yyyy-MM-dd HH:mm')
+      title    = $title
+      url      = '/' + $rel
+      fullUrl  = 'https://academie.etcan.fr/' + $encoded
+      category = $category
+      folder   = $folderKey
+      updated  = $file.LastWriteTime.ToString('yyyy-MM-dd HH:mm')
     }
   }
 
-  $list = @($list | Sort-Object path)
+  $list = @($list)
   $jsonText = $list | ConvertTo-Json -Depth 3
   [System.IO.File]::WriteAllText((Join-Path $root 'pages.json'), $jsonText, $utf8NoBom)
   Write-Host ("Indexed HTML pages: " + $list.Count)

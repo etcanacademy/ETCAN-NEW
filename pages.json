@@ -1,114 +1,90 @@
 [
     {
-        "name":  "aqsam_joumla",
-        "path":  "ar/aqsam_joumla.html",
-        "folder":  "ar",
-        "url":  "https://academie.etcan.fr/ar/aqsam_joumla.html",
-        "updated":  "2026-12-17 23:14"
+        "title":  "حُقُوقُ اللَّهِ تَعَالَى وَأَدَاءُ الْأَمَانَةِ",
+        "url":  "/tr/amanah.html",
+        "fullUrl":  "https://academie.etcan.fr/tr/amanah.html",
+        "category":  "Tarbiya",
+        "folder":  "tr",
+        "updated":  "2026-12-18 23:26"
     },
     {
-        "name":  "joumla_ismiya",
-        "path":  "ar/joumla_ismiya.html",
-        "folder":  "ar",
-        "url":  "https://academie.etcan.fr/ar/joumla_ismiya.html",
-        "updated":  "2026-12-17 23:16"
-    },
-    {
-        "name":  "phrase%7Fjoumla%20ismiya",
-        "path":  "ar/phrase%7Fjoumla%20ismiya.html",
-        "folder":  "ar",
-        "url":  "https://academie.etcan.fr/ar/phrase%257Fjoumla%2520ismiya.html",
-        "updated":  "2026-12-17 23:16"
-    },
-    {
-        "name":  "blog",
-        "path":  "blog.html",
+        "title":  "Mes disponibilités",
+        "url":  "/disponibilites.html",
+        "fullUrl":  "https://academie.etcan.fr/disponibilites.html",
+        "category":  "Autres pages",
         "folder":  "root",
-        "url":  "https://academie.etcan.fr/blog.html",
-        "updated":  "2026-12-18 00:49"
-    },
-    {
-        "name":  "contact",
-        "path":  "contact.html",
-        "folder":  "root",
-        "url":  "https://academie.etcan.fr/contact.html",
-        "updated":  "2026-12-18 01:17"
-    },
-    {
-        "name":  "lawha",
-        "path":  "cr/lawha.html",
-        "folder":  "cr",
-        "url":  "https://academie.etcan.fr/cr/lawha.html",
-        "updated":  "2026-12-13 01:29"
-    },
-    {
-        "name":  "disponibilites",
-        "path":  "disponibilites.html",
-        "folder":  "root",
-        "url":  "https://academie.etcan.fr/disponibilites.html",
         "updated":  "2026-12-17 23:22"
     },
     {
-        "name":  "phrase_joumla_ismiya",
-        "path":  "DOC/phrase_joumla_ismiya.html",
-        "folder":  "DOC",
-        "url":  "https://academie.etcan.fr/DOC/phrase_joumla_ismiya.html",
-        "updated":  "2026-12-17 23:21"
-    },
-    {
-        "name":  "exam",
-        "path":  "gm/exam.html",
+        "title":  "أكاديمية التحدي التفاعلي",
+        "url":  "/gm/exam.html",
+        "fullUrl":  "https://academie.etcan.fr/gm/exam.html",
+        "category":  "gm",
         "folder":  "gm",
-        "url":  "https://academie.etcan.fr/gm/exam.html",
         "updated":  "2026-12-17 23:22"
     },
     {
-        "name":  "gestion_seance",
-        "path":  "gst/gestion_seance.HTML",
-        "folder":  "gst",
-        "url":  "https://academie.etcan.fr/gst/gestion_seance.HTML",
-        "updated":  "2026-11-10 14:27"
-    },
-    {
-        "name":  "TASYIR",
-        "path":  "gst/TASYIR.html",
-        "folder":  "gst",
-        "url":  "https://academie.etcan.fr/gst/TASYIR.html",
-        "updated":  "2026-11-05 17:58"
-    },
-    {
-        "name":  "YtReader",
-        "path":  "gst/YtReader.html",
-        "folder":  "gst",
-        "url":  "https://academie.etcan.fr/gst/YtReader.html",
-        "updated":  "2026-11-05 21:40"
-    },
-    {
-        "name":  "index",
-        "path":  "index.html",
+        "title":  "Demande d\u0027inscription aux cours",
+        "url":  "/InscriptionForm.html",
+        "fullUrl":  "https://academie.etcan.fr/InscriptionForm.html",
+        "category":  "Autres pages",
         "folder":  "root",
-        "url":  "https://academie.etcan.fr/index.html",
-        "updated":  "2026-12-18 00:42"
-    },
-    {
-        "name":  "InscriptionForm",
-        "path":  "InscriptionForm.html",
-        "folder":  "root",
-        "url":  "https://academie.etcan.fr/InscriptionForm.html",
         "updated":  "2026-12-17 23:19"
     },
     {
-        "name":  "temoignages",
-        "path":  "temoignages.html",
-        "folder":  "root",
-        "url":  "https://academie.etcan.fr/temoignages.html",
-        "updated":  "2026-12-18 00:37"
+        "title":  "أَرْكَانُ الجُمْلَةِ الِاسْمِيَّةِ: المُبْتَدَأُ وَالخَبَرُ",
+        "url":  "/ar/phrase%7Fjoumla%20ismiya.html",
+        "fullUrl":  "https://academie.etcan.fr/ar/phrase%257Fjoumla%2520ismiya.html",
+        "category":  "Langue arabe",
+        "folder":  "ar",
+        "updated":  "2026-12-17 23:16"
     },
     {
-        "name":  "amanah",
-        "path":  "tr/amanah.html",
-        "folder":  "tr",
-        "url":  "https://academie.etcan.fr/tr/amanah.html",
-        "updated":  "2026-12-18 23:26"
+        "title":  "أَرْكَانُ الجُمْلَةِ الِاسْمِيَّةِ: المُبْتَدَأُ وَالخَبَرُ",
+        "url":  "/ar/joumla_ismiya.html",
+        "fullUrl":  "https://academie.etcan.fr/ar/joumla_ismiya.html",
+        "category":  "Langue arabe",
+        "folder":  "ar",
+        "updated":  "2026-12-17 23:16"
+    },
+    {
+        "title":  "📌 النشاط 2: L\u0027Arabe — أقسام الجملة",
+        "url":  "/ar/aqsam_joumla.html",
+        "fullUrl":  "https://academie.etcan.fr/ar/aqsam_joumla.html",
+        "category":  "Langue arabe",
+        "folder":  "ar",
+        "updated":  "2026-12-17 23:14"
+    },
+    {
+        "title":  "لوحة ETCAN — أكاديمية إتقان",
+        "url":  "/cr/lawha.html",
+        "fullUrl":  "https://academie.etcan.fr/cr/lawha.html",
+        "category":  "cr",
+        "folder":  "cr",
+        "updated":  "2026-12-13 01:29"
+    },
+    {
+        "title":  "ETCAN ACADEMIE",
+        "url":  "/gst/gestion_seance.HTML",
+        "fullUrl":  "https://academie.etcan.fr/gst/gestion_seance.HTML",
+        "category":  "gst",
+        "folder":  "gst",
+        "updated":  "2026-11-10 14:27"
+    },
+    {
+        "title":  "YouTube Segment Trimmer \u0026 Looper",
+        "url":  "/gst/YtReader.html",
+        "fullUrl":  "https://academie.etcan.fr/gst/YtReader.html",
+        "category":  "gst",
+        "folder":  "gst",
+        "updated":  "2026-11-05 21:40"
+    },
+    {
+        "title":  "ETCAN ACADEMIE",
+        "url":  "/gst/TASYIR.html",
+        "fullUrl":  "https://academie.etcan.fr/gst/TASYIR.html",
+        "category":  "gst",
+        "folder":  "gst",
+        "updated":  "2026-11-05 17:58"
     }
 ]

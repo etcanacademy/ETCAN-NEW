@@ -241,7 +241,7 @@
     `;
   }
 
-  /* 5. Affichage dynamique des pages récentes hors index.html */
+/* 5. Affichage dynamique des pages récentes (groupées par thématique) */
   const isHomePage =
     window.location.pathname === "/" ||
     window.location.pathname.endsWith("/index.html");
@@ -261,40 +261,54 @@
       .then((pages) => {
         if (!Array.isArray(pages) || pages.length === 0) return;
 
-        const linksHtml = pages
-          .map((p) => {
-            const title =
-              typeof p === "string"
-                ? p
-                : p.title || p.titre || p.name || p.nom || p.label || "";
-            const url =
-              typeof p === "string"
-                ? p
-                : p.url || p.href || p.link || p.lien || p.path || "#";
+        const currentPath = window.location.pathname;
+        const grouped = new Map();
 
-            if (!title && !url) return "";
+        pages.forEach((p) => {
+          const url = typeof p === "string" ? p : p.url || p.href || "#";
+          if (!url || url === currentPath) return;
 
-            return `<li style="margin:6px 0;"><a href="${escapeHtml(url)}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${escapeHtml(title || url)}</a></li>`;
-          })
-          .filter(Boolean)
-          .join("");
+          const title = typeof p === "string" ? p : p.title || p.titre || p.name || url;
+          const cat = (typeof p === "object" && p.category) ? p.category : "Autres pages";
 
-        if (!linksHtml) return;
+          if (!grouped.has(cat)) grouped.set(cat, []);
+          grouped.get(cat).push({ title, url });
+        });
+
+        if (grouped.size === 0) return;
+
+        let groupsHtml = "";
+        grouped.forEach((items, cat) => {
+          const linksHtml = items
+            .map(
+              (item) =>
+                `<li style="margin:5px 0;"><a href="${escapeHtml(item.url)}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${escapeHtml(item.title)}</a></li>`
+            )
+            .join("");
+
+          groupsHtml += `
+            <div style="min-width:190px;flex:1;">
+              <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0b3b28;margin-bottom:6px;">
+                ${escapeHtml(cat)}
+              </div>
+              <ul style="list-style:none;padding:0;margin:0;">${linksHtml}</ul>
+            </div>
+          `;
+        });
 
         const panel = document.createElement("section");
-        panel.setAttribute("aria-label", "Pages récentes");
+        panel.setAttribute("aria-label", "Pages récentes par thématique");
         panel.style.cssText =
-          "max-width:1140px;margin:28px auto 0;padding:16px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
+          "max-width:1140px;margin:28px auto 0;padding:18px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
 
         panel.innerHTML = `
-          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:14px;">
             Autres pages &amp; leçons
           </div>
-          <ul style="list-style:none;padding:0;margin:0;">${linksHtml}</ul>
+          <div style="display:flex;flex-wrap:wrap;gap:20px;">${groupsHtml}</div>
         `;
 
         footer.parentNode.insertBefore(panel, footer);
       })
       .catch(() => {});
   }
-})();
