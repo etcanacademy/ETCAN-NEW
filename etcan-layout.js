@@ -207,9 +207,17 @@
       });
     }
   }
+/* 4. Injection du footer en bas du body */
+  let footer = document.querySelector("footer[data-etcan-footer]");
+  if (!footer && document.body) {
+    footer = document.createElement("footer");
+    footer.setAttribute("data-etcan-footer", "true");
+    footer.className = "etcan-footer";
+    document.body.appendChild(footer);
+  }
 
-  /* 4. Injection du footer en bas du body */
-footer.innerHTML = `
+  if (footer) {
+    footer.innerHTML = `
       <div class="etcan-container">
         <div>ETCAN Académie — Coran • Langue arabe • Tarbiya</div>
         <div class="etcan-social" aria-label="Réseaux sociaux">
@@ -225,54 +233,52 @@ footer.innerHTML = `
         </div>
       </div>
     `;
+  }
 
-/* 5. Affichage dynamique des pages récentes hors index.html */
-const isHomePage =
-  window.location.pathname === "/" ||
-  window.location.pathname.endsWith("/index.html");
+  /* 5. Affichage dynamique des pages récentes hors index.html */
+  const isHomePage =
+    window.location.pathname === "/" ||
+    window.location.pathname.endsWith("/index.html");
 
-if (!isHomePage) {
-  fetch("/pages.json", { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : []))
-    .then((pages) => {
-      if (!Array.isArray(pages) || pages.length === 0) return;
+  if (!isHomePage && footer && footer.parentNode) {
+    fetch("/pages.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((pages) => {
+        if (!Array.isArray(pages) || pages.length === 0) return;
 
-      const footer = document.querySelector("footer[data-etcan-footer]");
-      if (!footer) return;
+        const linksHtml = pages
+          .map((p) => {
+            const title =
+              typeof p === "string"
+                ? p
+                : p.title || p.titre || p.name || p.nom || p.label || "";
+            const url =
+              typeof p === "string"
+                ? p
+                : p.url || p.href || p.link || p.lien || p.path || "#";
 
-      const panel = document.createElement("section");
-      panel.setAttribute("aria-label", "Pages récentes");
-      panel.style.cssText =
-        "max-width:1140px;margin:28px auto 0;padding:16px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
+            if (!title && !url) return "";
 
-  const linksHtml = pages
-        .map((p) => {
-          const title =
-            typeof p === "string"
-              ? p
-              : p.title || p.titre || p.name || p.nom || p.label || "";
-          const url =
-            typeof p === "string"
-              ? p
-              : p.url || p.href || p.link || p.lien || p.path || "#";
+            return `<li style="margin:6px 0;"><a href="${url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${title || url}</a></li>`;
+          })
+          .filter(Boolean)
+          .join("");
 
-          if (!title && !url) return "";
+        if (!linksHtml) return;
 
-          return `<li style="margin:6px 0;"><a href="${url}" style="color:#0b3b28;text-decoration:none;font-weight:500;">${title || url}</a></li>`;
-        })
-        .filter(Boolean)
-        .join("");
+        const panel = document.createElement("section");
+        panel.setAttribute("aria-label", "Pages récentes");
+        panel.style.cssText =
+          "max-width:1140px;margin:28px auto 0;padding:16px 20px;background:#ffffff;border:1px solid #e6dfd1;border-radius:14px;font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;";
 
-      if (!linksHtml) return;
+        panel.innerHTML = `
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:8px;">
+            Autres pages &amp; leçons
+          </div>
+          <ul style="list-style:none;padding:0;margin:0;">${linksHtml}</ul>
+        `;
 
-      panel.innerHTML = `
-        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4e5b53;margin-bottom:8px;">
-          Autres pages &amp; leçons
-        </div>
-        <ul style="list-style:none;padding:0;margin:0;">${linksHtml}</ul>
-      `;
-
-      footer.parentNode.insertBefore(panel, footer);
-    })
-    .catch(() => {});
-}
+        footer.parentNode.insertBefore(panel, footer);
+      })
+      .catch(() => {});
+  }
