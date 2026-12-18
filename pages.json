@@ -103,5 +103,12 @@
         "folder":  "root",
         "url":  "https://academie.etcan.fr/temoignages.html",
         "updated":  "2026-12-18 00:37"
+    },
+    {
+        "name":  "amanah",
+        "path":  "tr/amanah.html",
+        "folder":  "tr",
+        "url":  "https://academie.etcan.fr/tr/amanah.html",
+        "updated":  "2026-12-18 23:26"
     }
 ]

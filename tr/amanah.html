@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حقوق الله تعالى وأداء الأمانة</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+    <script src="/etcan-layout.js" defer></script>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --bg: #f4f7f5;
+            --card: #ffffff;
+            --accent: #d4a373;
+            --text: #1b4332;
+            --correct: #d8f3dc;
+            --correct-border: #2d6a4f;
+            --wrong: #ffccd5;
+            --wrong-border: #c9184a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .lesson-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(45, 106, 79, 0.15);
+        }
+
+        .lesson-header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+        }
+
+        .lesson-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--accent);
+        }
+
+        .lesson-ar {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .ayah {
+            background-color: #eef5f0;
+            border-right: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Amiri', serif;
+            font-size: 1.35rem;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        .lang-toggle {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: opacity 0.2s;
+        }
+
+        .lang-toggle:hover {
+            opacity: 0.9;
+        }
+
+        .lesson-fr {
+            display: none;
+            direction: ltr;
+            text-align: left;
+            background-color: #fafafa;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            font-size: 1.05rem;
+            color: #333;
+        }
+
+        .quiz-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eef5f0;
+        }
+
+        .badge {
+            background: #eef5f0;
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .question-block {
+            padding: 20px 0;
+            border-bottom: 1px dashed #dce6e0;
+        }
+
+        .question-block:last-of-type {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f8faf9;
+            border: 2px solid #dce6e0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: #eef5f0;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct);
+            border-color: var(--correct-border);
+            font-weight: 700;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong);
+            border-color: var(--wrong-border);
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+            font-size: 0.98rem;
+        }
+
+        .summary-box {
+            margin-top: 25px;
+            padding: 25px;
+            background: #eef5f0;
+            border-radius: 14px;
+            text-align: center;
+            display: none;
+            border: 2px solid var(--primary);
+        }
+
+        .summary-box h3 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .restart-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="lesson-header">
+        <h1>حُقُوقُ اللَّهِ تَعَالَى وَأَدَاءُ الْأَمَانَةِ</h1>
+        <p>دَرْسٌ تَفَاعُلِيٌّ لِلْأَطْفَالِ • Les droits d'Allah et Al-Amâna</p>
+    </div>
+
+    <div class="card">
+        <div class="lesson-ar">
+            <p>
+                خَلَقَنَا اللَّهُ تَعَالَى وَأَنْعَمَ عَلَيْنَا بِالْعَقْلِ وَالصِّحَّةِ وَالْحَيَاةِ، وَحَمَّلَنَا <strong>أَمَانَةً عَظِيمَةً</strong>؛ وَهِيَ أَنْ نَعْرِفَهُ وَنَعْبُدَهُ وَحْدَهُ، وَأَنْ نُحَافِظَ عَلَى نِعَمِهِ وَنَنْشُرَ الْخَيْرَ وَالصِّدْقَ فِي الْأَرْضِ. فَعِنْدَمَا نُصَلِّي، وَنَقُولُ الصِّدْقَ، وَنَحْتَرِمُ الْآخَرِينَ، وَنُحَافِظُ عَلَى أَجْسَامِنَا وَبِيئَتِنَا حَتَّى لَوْ لَمْ يَرَنَا أَحَدٌ، فَإِنَّنَا بِذَلِكَ <strong>نُؤَدِّي حَقَّ اللَّهِ وَنَحْفَظُ الْأَمَانَةَ</strong> الَّتِي اسْتَأْمَنَنَا عَلَيْهَا.
+            </p>
+            <div class="ayah">
+                قَالَ اللَّهُ تَعَالَى: ﴿إِنَّا عَرَضْنَا الْأَمَانَةَ عَلَى السَّمَاوَاتِ وَالْأَرْضِ وَالْجِبَالِ فَأَبَيْنَ أَن يَحْمِلْنَهَا وَأَشْفَقْنَ مِنْهَا وَحَمَلَهَا الْإِنسَانُ﴾ [الْأَحْزَابُ: 72]
+            </div>
+        </div>
+
+        <button class="lang-toggle" onclick="toggleFrench()">Afficher la traduction en Français / إظهار الترجمة الفرنسية</button>
+
+        <div class="lesson-fr" id="frenchBox">
+            <strong>Les droits d'Allah et l'accomplissement du dépôt sacré (Al-Amâna)</strong>
+            <p style="margin-top: 8px;">
+                Allah nous a créés et nous a comblés de bienfaits tels que la raison, la santé et la vie. Il nous a également confié <strong>une grande responsabilité (Al-Amâna)</strong> : celle de Le connaître, de L'adorer Lui seul, de préserver Ses bienfaits et de répandre le bien et l'honnêteté sur Terre. Ainsi, lorsque nous prions, disons la vérité, respectons les autres et prenons soin de notre corps et de notre environnement — même lorsque personne ne nous voit — nous <strong>accomplissons le droit d'Allah et préservons le dépôt</strong> qu'Il nous a confié.
+            </p>
+            <p style="margin-top: 10px; font-style: italic; color: #2d6a4f;">
+                « Nous avons proposé le dépôt (de la responsabilité) aux cieux, à la terre et aux montagnes. Ils ont refusé de le porter et en ont eu peur, alors que l'homme s'en est chargé. » [Sourate Al-Ahzâb, verset 72].
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="quiz-top-bar">
+            <span class="badge">اخْتِبَارُ الْفَهْمِ (5 أَسْئِلَةٍ)</span>
+            <span class="badge" id="scoreBadge">النِّقَاطُ: 0 / 5</span>
+        </div>
+
+        <div id="allQuestionsContainer"></div>
+
+        <div class="summary-box" id="summaryBox">
+            <h3>أَحْسَنْتَ يَا بَطَلُ! أَكْمَلْتَ جَمِيعَ الْأَسْئِلَةِ</h3>
+            <p id="summaryMessage" style="font-size: 1.15rem; margin-top: 8px;"></p>
+            <button class="restart-btn" onclick="renderAllQuestions()">إِعَادَةُ الِاخْتِبَارِ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "1. كَيْفَ نَشْكُرُ اللَّهَ سُبْحَانَهُ وَتَعَالَى عَلَى نِعَمِهِ الْكَثِيرَةِ الَّتِي أَعْطَانَا إِيَّاهَا؟",
+            options: [
+                "بِأَنْ نَنْسَى ذِكْرَهَا وَنَحْتَفِظَ بِهَا لِأَنْفُسِنَا فَقَطْ.",
+                "بِأَنْ نَحْمَدَهُ وَنَسْتَخْدِمَهَا فِي طَاعَتِهِ وَمُسَاعَدَةِ الْآخَرِينَ.",
+                "بِأَنْ نَتَكَبَّرَ بِهَا عَلَى أَصْدِقَائِنَا فِي الْمَدْرَسَةِ."
+            ],
+            correct: 1,
+            explanation: "أَحْسَنْتَ! شُكْرُ النِّعْمَةِ الْحَقِيقِيُّ هُوَ حَمْدُ اللَّهِ وَاسْتِخْدَامُ الصِّحَّةِ وَالْعَقْلِ فِيمَا يُرْضِيهِ."
+        },
+        {
+            question: "2. مَا هُوَ الْمَعْنَى الْبَسِيطُ لِكَلِمَةِ «الْأَمَانَةِ»؟",
+            options: [
+                "حِفْظُ مَا يَسْتَأْمِنُنَا اللَّهُ وَالنَّاسُ عَلَيْهِ، وَالْقِيَامُ بِالْوَاجِبَاتِ بِإِتْقَانٍ.",
+                "إِخْبَارُ الْجَمِيعِ بِأَسْرَارِ أَصْدِقَائِنَا.",
+                "أَخْذُ أَشْيَاءِ الْآخَرِينَ دُونَ إِذْنِهِمْ."
+            ],
+            correct: 0,
+                  explanation: "صَحِيحٌ! الْأَمَانَةُ تَشْمَلُ حِفْظَ الْوَدَائِعِ، كِتْمَانَ الْأَسْرَارِ، وَإِتْقَانَ الْعِبَادَةِ وَالْعَمَلِ."
+        },
+        {
+            question: "3. أَيٌّ مِمَّا يَأْتِي يُعْتَبَرُ تَصَرُّفًا يَدُلُّ عَلَى الْأَمَانَةِ؟",
+            options: [
+                "أَنْ تَكْذِبَ لِتَهْرُبَ مِنْ أَدَاءِ الْوَاجِبِ الْمَدْرَسِيِّ.",
+                "أَنْ تُعِيدَ كِتَابًا اسْتَعَرْتَهُ مِنْ مَكْتَبَةِ الْمَدْرَسَةِ نَظِيفًا وَفِي مَوْعِدِهِ.",
+                "أَنْ تَرْمِيَ الْقُمَامَةَ فِي الْحَدِيقَةِ عِنْدَمَا لَا يَرَاكَ أَحَدٌ."
+            ],
+            correct: 1,
+            explanation: "رَائِعٌ! إِعَادَةُ مَا اسْتَعَرْتَهُ بِحَالَةٍ جَيِّدَةٍ وَفِي الْوَقْتِ الْمُحَدَّدِ تَطْبِيقٌ عَمَلِيٌّ لِلْأَمَانَةِ."
+        },
+        {
+            question: "4. فِي سُورَةِ الْأَحْزَابِ: ﴿وَحَمَلَهَا الْإِنسَانُ﴾، مَا هِيَ الْأَمَانَةُ الَّتِي حَمَلَهَا الْإِنْسَانُ؟",
+            options: [
+                "جَمْعُ الْمَالِ الْكَثِيرِ وَالْأَلْعَابِ.",
+                "التَّكْلِيفُ وَالْمَسْؤُولِيَّةُ وَاخْتِيَارُ طَاعَةِ اللَّهِ وَإِعْمَارِ الْأَرْضِ.",
+                "النَّوْمُ طَوَالَ الْيَوْمِ دُونَ عَمَلٍ."
+            ],
+            correct: 1,
+            explanation: "مُمْتَازٌ! الْأَمَانَةُ هِيَ الْمَسْؤُولِيَّةُ الَّتِي قَبِلَهَا الْإِنْسَانُ لِيَعْبُدَ اللَّهَ بِاخْتِيَارِهِ وَيَنْشُرَ الْخَيْرَ."
+        },
+        {
+            question: "5. مَا هُوَ أَعْظَمُ حَقٍّ لِلَّهِ تَعَالَى عَلَى عِبَادِهِ؟",
+            options: [
+                "أَنْ نَعْبُدَهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَنُطِيعَ أَوَامِرَهُ.",
+                "أَنْ نَلْعَبَ طَوَالَ الْيَوْمِ وَنَنْسَى الصَّلَاةَ.",
+                "أَلَّا نَدْعُوَهُ عِنْدَمَا نَحْتَاجُ إِلَى الْمُسَاعَدَةِ."
+            ],
+            correct: 0,
+            explanation: "بَارَكَ اللَّهُ فِيكَ! حَقُّ اللَّهِ الْأَكْبَرُ هُوَ تَوْحِيدُهُ وَعِبَادَتُهُ وَحْدَهُ بِلَا شَرِيكٍ."
+        }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function toggleFrench() {
+        const box = document.getElementById("frenchBox");
+        box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    function renderAllQuestions() {
+        score = 0;
+        answeredCount = 0;
+        document.getElementById("scoreBadge").innerText = "النِّقَاطُ: 0 / " + quizData.length;
+        document.getElementById("summaryBox").style.display = "none";
+
+        const container = document.getElementById("allQuestionsContainer");
+        container.innerHTML = "";
+
+        quizData.forEach(function(q, qIndex) {
+            const qBlock = document.createElement("div");
+            qBlock.className = "question-block";
+
+            const qTitle = document.createElement("div");
+            qTitle.className = "question-text";
+            qTitle.innerText = q.question;
+            qBlock.appendChild(qTitle);
+
+            const optionsDiv = document.createElement("div");
+            optionsDiv.className = "options";
+
+            const feedback = document.createElement("div");
+            feedback.className = "feedback";
+
+            q.options.forEach(function(opt, optIndex) {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = function() {
+                    handleAnswer(qIndex, optIndex, btn, optionsDiv, feedback);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            qBlock.appendChild(optionsDiv);
+            qBlock.appendChild(feedback);
+            container.appendChild(qBlock);
+        });
+    }
+
+    function handleAnswer(qIndex, selectedIndex, btnElement, optionsDiv, feedback) {
+        const q = quizData[qIndex];
+        const allBtns = optionsDiv.querySelectorAll(".option-btn");
+
+        allBtns.forEach(function(b) { b.disabled = true; });
+        answeredCount++;
+
+        if (selectedIndex === q.correct) {
+            btnElement.classList.add("correct");
+            score++;
+            document.getElementById("scoreBadge").innerText = "النِّقَاطُ: " + score + " / " + quizData.length;
+            feedback.style.backgroundColor = "#d8f3dc";
+            feedback.style.color = "#1b4332";
+            feedback.innerText = "✔ " + q.explanation;
+        } else {
+            btnElement.classList.add("wrong");
+            allBtns[q.correct].classList.add("correct");
+            feedback.style.backgroundColor = "#ffccd5";
+            feedback.style.color = "#800f2f";
+            feedback.innerText = "✘ إجابة غير صحيحة. " + q.explanation;
+        }
+
+        feedback.style.display = "block";
+
+        if (answeredCount === quizData.length) {
+            showFinalSummary();
+        }
+    }
+
+    function showFinalSummary() {
+        const summaryBox = document.getElementById("summaryBox");
+        const summaryMsg = document.getElementById("summaryMessage");
+        summaryBox.style.display = "block";
+
+        if (score === quizData.length) {
+            summaryMsg.innerText = "نَتِيجَتُكَ: " + score + " مِنْ " + quizData.length + " — مَا شَاءَ اللَّهُ! دَرَجَةٌ كَامِلَةٌ، أَنْتَ بَطَلٌ حَقِيقِيٌّ.";
+        } else if (score >= 3) {
+            summaryMsg.innerText = "نَتِيجَتُكَ: " + score + " مِنْ " + quizData.length + " — عَمَلٌ رَائِعٌ جِدًّا! يُمْكِنُكَ إِعَادَةُ الْمُحَاوَلَةِ لِلْحُصُولِ عَلَى الْعَلَامَةِ الْكَامِلَةِ.";
+        } else {
+            summaryMsg.innerText = "نَتِيجَتُكَ: " + score + " مِنْ " + quizData.length + " — مُحَاوَلَةٌ جَيِّدَةٌ! اقْرَأِ الْفِقْرَةَ فِي الْأَعْلَى مَرَّةً أُخْرَى ثُمَّ أَعِدِ الِاخْتِبَارَ.";
+        }
+    }
+
+    renderAllQuestions();
+</script>
+</body>
+</html>
