@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pages-index.html
+Disallow: /pages.json
+
+Sitemap: https://academie.etcan.fr/sitemap.xml

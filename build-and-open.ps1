@@ -77,6 +77,24 @@ if ($Mode -eq 'IndexOnly' -or $Mode -eq 'All') {
   $jsonText = $list | ConvertTo-Json -Depth 3
   [System.IO.File]::WriteAllText((Join-Path $root 'pages.json'), $jsonText, $utf8NoBom)
   Write-Host ("Indexed HTML pages: " + $list.Count)
+  
+  # توليد sitemap.xml تلقائياً للروابط العامة
+  $sitemapLines = New-Object System.Collections.Generic.List[string]
+  $sitemapLines.Add('<?xml version="1.0" encoding="UTF-8"?>')
+  $sitemapLines.Add('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+
+  foreach ($item in $sorted) {
+    $lastmod = ($item.updated -split ' ')[0]
+    $safeUrl = [System.Security.SecurityElement]::Escape($item.url)
+    $sitemapLines.Add('  <url>')
+    $sitemapLines.Add("    <loc>$safeUrl</loc>")
+    $sitemapLines.Add("    <lastmod>$lastmod</lastmod>")
+    $sitemapLines.Add('  </url>')
+  }
+
+  $sitemapLines.Add('</urlset>')
+  [System.IO.File]::WriteAllLines((Join-Path $root 'sitemap.xml'), $sitemapLines, $utf8NoBom)
+  Write-Host ("Generated sitemap.xml with " + $sorted.Count + " URLs")
 }
 
 if ($Mode -eq 'OpenLast' -or $Mode -eq 'All') {
