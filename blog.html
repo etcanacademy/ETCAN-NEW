@@ -199,6 +199,22 @@
       font-size: 11.5px;
     }
 
+        .tab-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f4efe3;
+      flex-shrink: 0;
+    }
+
+    .tab-latest-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .latest-mini-list {
       display: flex;
       flex-direction: column;
@@ -423,7 +439,19 @@
 
       let allPosts = [];
       let activeCategory = "all";
+      
+const CATEGORY_IMAGES = {
+  "Grammaire": "/images/logo-etcan.svg",
+  "Coran": "/images/logo-etcan.svg",
+  "Tarbiya": "/images/logo-etcan.svg",
+  "Conseils parents": "/images/logo-etcan.svg",
+  "Jeux éducatifs": "/images/logo-etcan.svg",
+  "Autres pages": "/images/logo-etcan.svg"
+};
 
+function getCategoryImage(category) {
+  return CATEGORY_IMAGES[category] || "/images/logo-etcan.svg";
+}
       function escapeHtml(value) {
         return String(value || "")
           .replace(/&/g, "&amp;")
@@ -567,8 +595,7 @@
         }
 
         const groups = groupPosts(filtered);
-
-        // 1. الإطار الخاص بالمقالات الحديثة لكل تبويب
+// 1. الإطار الخاص بالمقالات الحديثة لكل تبويب
         latestContainer.innerHTML = groups
           .map((group) => {
             const recentItems = group.items.slice(0, LATEST_PER_TAB);
@@ -583,10 +610,21 @@
               )
               .join("");
 
+            const thumbSrc = escapeHtml(getCategoryImage(group.category));
+
             return `
               <div class="tab-latest-frame">
                 <div class="tab-latest-title">
-                  <span>${escapeHtml(group.category)}</span>
+                  <span class="tab-latest-brand">
+                    <img
+                      src="${thumbSrc}"
+                      alt="${escapeHtml(group.category)}"
+                      class="tab-thumb"
+                      loading="lazy"
+                      onerror="this.onerror=null;this.src='/images/logo-etcan.svg';"
+                    />
+                    <span>${escapeHtml(group.category)}</span>
+                  </span>
                   <span class="tab-latest-count">${group.items.length}</span>
                 </div>
                 <div class="latest-mini-list">${miniCards}</div>
