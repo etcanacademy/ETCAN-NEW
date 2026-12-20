@@ -10,7 +10,7 @@
     document.head.appendChild(iconLink);
   }
 
-  /* 2. Styles autonomes du header, du footer et du menu mobile */
+  /* 2. Styles autonomes du header, du footer, du menu mobile et du CTA interne */
   const styleId = "etcan-shared-layout-styles";
   if (!document.getElementById(styleId)) {
     const style = document.createElement("style");
@@ -132,6 +132,43 @@
         background: #0b3b28;
         color: #ffffff;
         border-color: #0b3b28;
+      }
+
+      .etcan-cta-box {
+        margin: 2rem 0;
+        padding: 1.25rem;
+        border: 1px solid #e6dfd1;
+        border-radius: 12px;
+        background: #fbf8f1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
+      }
+
+      .etcan-cta-box p {
+        margin: 0;
+        flex: 1 1 100%;
+        color: #1d2621;
+      }
+
+      .etcan-cta-box a {
+        text-decoration: none;
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        border: 1px solid #0b3b28;
+      }
+
+      .etcan-cta-box a:first-of-type {
+        background: #ffffff;
+        color: #0b3b28;
+      }
+
+      .etcan-cta-box a:last-of-type {
+        background: #0b3b28;
+        color: #fbf8f1;
       }
 
       @media (max-width: 760px) {
@@ -312,34 +349,31 @@
       })
       .catch(() => {});
   }
-})();
 
-(function injectInternalCta() {
-  const path = window.location.pathname;
+  /* 6. Injection du bloc CTA interne sur les leçons et articles */
+  const path = window.location.pathname.toLowerCase();
   const isArticleOrLesson =
-    path.includes('/ar/') ||
-    path.includes('/blog') ||
-    document.body.dataset.pageType === 'article';
+    path.includes("/ar/") ||
+    path.includes("/blog") ||
+    (document.body && document.body.dataset.pageType === "article");
 
-  if (!isArticleOrLesson) return;
-  if (document.querySelector('.etcan-cta-box')) return;
+  if (isArticleOrLesson && !document.querySelector(".etcan-cta-box")) {
+    const target =
+      document.querySelector("article") ||
+      document.querySelector("main") ||
+      document.body;
 
-  const target =
-    document.querySelector('article') ||
-    document.querySelector('main') ||
-    document.body;
-
-  if (!target) return;
-
-  const box = document.createElement('section');
-  box.className = 'etcan-cta-box';
-  box.setAttribute('aria-label', 'الخطوة التالية');
-  box.setAttribute('dir', 'rtl');
-  box.innerHTML = `
-    <p>أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.</p>
-    <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
-    <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
-  `;
-
-  target.appendChild(box);
+    if (target) {
+      const box = document.createElement("section");
+      box.className = "etcan-cta-box";
+      box.setAttribute("aria-label", "الخطوة التالية");
+      box.setAttribute("dir", "rtl");
+      box.innerHTML = `
+        <p>أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.</p>
+        <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
+        <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
+      `;
+      target.appendChild(box);
+    }
+  }
 })();
