@@ -1,5 +1,6 @@
 (function () {
   const ROOT = ""; // Laisser vide pour pointer depuis la racine du site (/images/..., /#...)
+  const WHATSAPP_BUSINESS_URL = "https://wa.me/message/LDR3S4BGWII7N1";
 
   /* 1. Ajout automatique du favicon si absent */
   if (!document.querySelector('link[rel="icon"]')) {
@@ -151,24 +152,33 @@
         margin: 0;
         flex: 1 1 100%;
         color: #1d2621;
+        font-weight: 600;
       }
 
-      .etcan-cta-box a {
+      .etcan-cta-box a,
+      .etcan-cta-box button {
         text-decoration: none;
         padding: 0.6rem 1rem;
         border-radius: 8px;
         font-weight: 600;
+        font-size: 0.92rem;
         border: 1px solid #0b3b28;
-      }
-
-      .etcan-cta-box a:first-of-type {
         background: #ffffff;
         color: #0b3b28;
+        cursor: pointer;
+        font-family: inherit;
       }
 
-      .etcan-cta-box a:last-of-type {
+      .etcan-cta-box a.etcan-cta-primary {
         background: #0b3b28;
         color: #fbf8f1;
+      }
+
+      .etcan-cta-share-label {
+        width: 100%;
+        font-size: 0.85rem;
+        color: #4e5b53;
+        margin-top: 0.25rem;
       }
 
       @media (max-width: 760px) {
@@ -267,7 +277,7 @@
           <a href="https://www.facebook.com/etcanacademie" target="_blank" rel="noopener noreferrer">
             Facebook
           </a>
-          <a href="https://wa.me/message/LDR3S4BGWII7N1" target="_blank" rel="noopener noreferrer">
+          <a href="${WHATSAPP_BUSINESS_URL}" target="_blank" rel="noopener noreferrer">
             WhatsApp
           </a>
           <a href="https://www.instagram.com/etcanacademie" target="_blank" rel="noopener noreferrer">
@@ -278,10 +288,22 @@
     `;
   }
 
-  /* 5. Affichage dynamique des pages récentes (groupées par thématique) */
+  /* 5. Affichage dynamique des pages récentes + collecte des dossiers du blog */
+  const currentPathname = window.location.pathname;
+  const normalizedCurrentPath = currentPathname.toLowerCase();
   const isHomePage =
-    window.location.pathname === "/" ||
-    window.location.pathname.endsWith("/index.html");
+    currentPathname === "/" || currentPathname.endsWith("/index.html");
+
+  const blogFolders = new Set(["/ar/", "/blog"]);
+  const excludedPages = new Set([
+    "/",
+    "/index.html",
+    "/blog.html",
+    "/contact.html",
+    "/disponibilites.html",
+    "/inscriptionform.html",
+    "/temoignages.html",
+  ]);
 
   function escapeHtml(value) {
     return String(value || "")
@@ -292,25 +314,110 @@
       .replace(/'/g, "&#39;");
   }
 
+  function buildCtaBox(isTestimonials) {
+    if (!document.body || document.querySelector(".etcan-cta-box")) return;
+
+    const target =
+      document.querySelector("article") ||
+      document.querySelector("main") ||
+      document.body;
+    if (!target) return;
+
+    const pageUrl = encodeURIComponent(window.location.href);
+    const pageTitle = encodeURIComponent(document.title || "ETCAN Académie");
+    const waShare = `https://wa.me/?text=${pageTitle}%20${pageUrl}`;
+    const fbShare = `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`;
+
+    const messageText = isTestimonials
+      ? "هل ترغب في تجربة مماثلة لأبنائك أو لك؟ اختر موعداً أو ابدأ التسجيل."
+      : "أعجبك الدرس؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.";
+
+    const box = document.createElement("section");
+    box.className = "etcan-cta-box";
+    box.setAttribute("aria-label", "التسجيل والمشاركة");
+    box.setAttribute("dir", "rtl");
+    box.innerHTML = `
+      <p>${escapeHtml(messageText)}</p>
+      <a href="${ROOT}/disponibilites.html">اطّلع على المواعيد المتاحة</a>
+      <a href="${ROOT}/InscriptionForm.html" class="etcan-cta-primary">سجّل الآن في أكاديمية إتقان</a>
+      <a href="${WHATSAPP_BUSINESS_URL}" target="_blank" rel="noopener noreferrer">واتساب الأكاديمية</a>
+      <div class="etcan-cta-share-label">مشاركة الدرس عبر الشبكات:</div>
+      <a href="${waShare}" target="_blank" rel="noopener noreferrer">مشاركة واتساب</a>
+      <a href="${fbShare}" target="_blank" rel="noopener noreferrer">مشاركة فيسبوك</a>
+      <button type="button" data-etcan-copy-link>نسخ الرابط</button>
+    `;
+
+    const copyBtn = box.querySelector("[data-etcan-copy-link]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        const originalText = copyBtn.textContent;
+        const done = () => {
+          copyBtn.textContent = "تم نسخ الرابط";
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(done).catch(() => {});
+        }
+      });
+    }
+
+    target.appendChild(box);
+  }
+
+  function matchesLessonPath(pathnameLower) {
+    if (document.body && document.body.dataset.pageType === "article") return true;
+    if (pathnameLower.includes("temoignages")) return true;
+    if (excludedPages.has(pathnameLower)) return false;
+
+    for (const folder of blogFolders) {
+      if (pathnameLower.includes(folder)) return true;
+    }
+    return false;
+  }
+
+  function injectLessonCtaIfNeeded() {
+    const isTestimonials = normalizedCurrentPath.includes("temoignages");
+    if (matchesLessonPath(normalizedCurrentPath)) {
+      buildCtaBox(isTestimonials);
+    }
+  }
+
+  injectLessonCtaIfNeeded();
+
   if (!isHomePage && footer && footer.parentNode) {
-    fetch("/pages.json", { cache: "no-store" })
+    fetch(`${ROOT}/pages.json`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : []))
       .then((pages) => {
         if (!Array.isArray(pages) || pages.length === 0) return;
 
-        const currentPath = window.location.pathname;
         const grouped = new Map();
 
         pages.forEach((p) => {
-          const url = typeof p === "string" ? p : p.url || p.href || "#";
-          if (!url || url === currentPath) return;
+          const rawUrl = typeof p === "string" ? p : p.url || p.href || "#";
+          if (!rawUrl || rawUrl === currentPathname) return;
 
-          const title = typeof p === "string" ? p : p.title || p.titre || p.name || url;
+          const cleanUrl = rawUrl.startsWith("/") ? rawUrl : `/${rawUrl}`;
+          const lowerUrl = cleanUrl.toLowerCase();
+
+          // التقاط مجلدات الدروس التي تظهر في البلوج تلقائياً
+          if (!excludedPages.has(lowerUrl) && lowerUrl.endsWith(".html")) {
+            const lastSlash = lowerUrl.lastIndexOf("/");
+            if (lastSlash > 0) {
+              blogFolders.add(lowerUrl.slice(0, lastSlash + 1));
+            }
+          }
+
+          const title = typeof p === "string" ? p : p.title || p.titre || p.name || cleanUrl;
           const cat = typeof p === "object" && p.category ? p.category : "Autres pages";
 
           if (!grouped.has(cat)) grouped.set(cat, []);
-          grouped.get(cat).push({ title, url });
+          grouped.get(cat).push({ title, url: cleanUrl });
         });
+
+        // إعادة تقييم الحقن بعد معرفة مجلدات الدروس من pages.json
+        injectLessonCtaIfNeeded();
 
         if (grouped.size === 0) return;
 
@@ -349,32 +456,4 @@
       })
       .catch(() => {});
   }
-
-  /* 6. Injection du bloc CTA interne sur les leçons et articles */
-  const path = window.location.pathname.toLowerCase();
-  const isArticleOrLesson =
-    path.includes('/ar/') ||
-    path.includes('/blog') ||
-    path.includes('temoignages') ||
-    (document.body && document.body.dataset.pageType === 'article');
-  if (!isArticleOrLesson) return;
-  if (document.querySelector('.etcan-cta-box')) return;
-  const target =
-    document.querySelector('article') ||
-    document.querySelector('main') ||
-    document.body;
-  if (!target) return;
-  const isTestimonials = path.includes('temoignages');
-  const messageText = isTestimonials
-    ? 'هل ترغب في تجربة مماثلة لأبنائك أو لك؟ اختر موعداً أو ابدأ التسجيل.'
-    : 'أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.';
-  const box = document.createElement('section');
-  box.className = 'etcan-cta-box';
-  box.setAttribute('aria-label', 'الخطوة التالية');
-  box.setAttribute('dir', 'rtl');
-  box.innerHTML = `
-    <p>${messageText}</p>
-    <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
-    <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
-  `;
-  target.appendChild(box);
+})();
