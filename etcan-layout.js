@@ -313,3 +313,33 @@
       .catch(() => {});
   }
 })();
+
+(function injectInternalCta() {
+  const path = window.location.pathname;
+  const isArticleOrLesson =
+    path.includes('/ar/') ||
+    path.includes('/blog') ||
+    document.body.dataset.pageType === 'article';
+
+  if (!isArticleOrLesson) return;
+  if (document.querySelector('.etcan-cta-box')) return;
+
+  const target =
+    document.querySelector('article') ||
+    document.querySelector('main') ||
+    document.body;
+
+  if (!target) return;
+
+  const box = document.createElement('section');
+  box.className = 'etcan-cta-box';
+  box.setAttribute('aria-label', 'الخطوة التالية');
+  box.setAttribute('dir', 'rtl');
+  box.innerHTML = `
+    <p>أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.</p>
+    <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
+    <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
+  `;
+
+  target.appendChild(box);
+})();
