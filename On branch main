@@ -1,0 +1,60 @@
+warning: in the working copy of 'etcan-layout.js', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/etcan-layout.js b/etcan-layout.js[m
+[1mindex b3bcdc7..017762d 100644[m
+[1m--- a/etcan-layout.js[m
+[1m+++ b/etcan-layout.js[m
+[36m@@ -353,27 +353,28 @@[m
+   /* 6. Injection du bloc CTA interne sur les leçons et articles */[m
+   const path = window.location.pathname.toLowerCase();[m
+   const isArticleOrLesson =[m
+[31m-    path.includes("/ar/") ||[m
+[31m-    path.includes("/blog") ||[m
+[31m-    (document.body && document.body.dataset.pageType === "article");[m
+[31m-[m
+[31m-  if (isArticleOrLesson && !document.querySelector(".etcan-cta-box")) {[m
+[31m-    const target =[m
+[31m-      document.querySelector("article") ||[m
+[31m-      document.querySelector("main") ||[m
+[31m-      document.body;[m
+[31m-[m
+[31m-    if (target) {[m
+[31m-      const box = document.createElement("section");[m
+[31m-      box.className = "etcan-cta-box";[m
+[31m-      box.setAttribute("aria-label", "الخطوة التالية");[m
+[31m-      box.setAttribute("dir", "rtl");[m
+[31m-      box.innerHTML = `[m
+[31m-        <p>أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.</p>[m
+[31m-        <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>[m
+[31m-        <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>[m
+[31m-      `;[m
+[31m-      target.appendChild(box);[m
+[31m-    }[m
+[31m-  }[m
+[31m-})();[m
+\ No newline at end of file[m
+[32m+[m[32m    path.includes('/ar/') ||[m
+[32m+[m[32m    path.includes('/blog') ||[m
+[32m+[m[32m    path.includes('temoignages') ||[m
+[32m+[m[32m    (document.body && document.body.dataset.pageType === 'article');[m
+[32m+[m[32m  if (!isArticleOrLesson) return;[m
+[32m+[m[32m  if (document.querySelector('.etcan-cta-box')) return;[m
+[32m+[m[32m  const target =[m
+[32m+[m[32m    document.querySelector('article') ||[m
+[32m+[m[32m    document.querySelector('main') ||[m
+[32m+[m[32m    document.body;[m
+[32m+[m[32m  if (!target) return;[m
+[32m+[m[32m  const isTestimonials = path.includes('temoignages');[m
+[32m+[m[32m  const messageText = isTestimonials[m
+[32m+[m[32m    ? 'هل ترغب في تجربة مماثلة لأبنائك أو لك؟ اختر موعداً أو ابدأ التسجيل.'[m
+[32m+[m[32m    : 'أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.';[m
+[32m+[m[32m  const box = document.createElement('section');[m
+[32m+[m[32m  box.className = 'etcan-cta-box';[m
+[32m+[m[32m  box.setAttribute('aria-label', 'الخطوة التالية');[m
+[32m+[m[32m  box.setAttribute('dir', 'rtl');[m
+[32m+[m[32m  box.innerHTML = `[m
+[32m+[m[32m    <p>${messageText}</p>[m
+[32m+[m[32m    <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>[m
+[32m+[m[32m    <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>[m
+[32m+[m[32m  `;[m
+[32m+[m[32m  target.appendChild(box);[m
+\ No newline at end of file[m

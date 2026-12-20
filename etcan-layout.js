@@ -353,27 +353,28 @@
   /* 6. Injection du bloc CTA interne sur les leçons et articles */
   const path = window.location.pathname.toLowerCase();
   const isArticleOrLesson =
-    path.includes("/ar/") ||
-    path.includes("/blog") ||
-    (document.body && document.body.dataset.pageType === "article");
-
-  if (isArticleOrLesson && !document.querySelector(".etcan-cta-box")) {
-    const target =
-      document.querySelector("article") ||
-      document.querySelector("main") ||
-      document.body;
-
-    if (target) {
-      const box = document.createElement("section");
-      box.className = "etcan-cta-box";
-      box.setAttribute("aria-label", "الخطوة التالية");
-      box.setAttribute("dir", "rtl");
-      box.innerHTML = `
-        <p>أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.</p>
-        <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
-        <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
-      `;
-      target.appendChild(box);
-    }
-  }
-})();
+    path.includes('/ar/') ||
+    path.includes('/blog') ||
+    path.includes('temoignages') ||
+    (document.body && document.body.dataset.pageType === 'article');
+  if (!isArticleOrLesson) return;
+  if (document.querySelector('.etcan-cta-box')) return;
+  const target =
+    document.querySelector('article') ||
+    document.querySelector('main') ||
+    document.body;
+  if (!target) return;
+  const isTestimonials = path.includes('temoignages');
+  const messageText = isTestimonials
+    ? 'هل ترغب في تجربة مماثلة لأبنائك أو لك؟ اختر موعداً أو ابدأ التسجيل.'
+    : 'أعجبك المحتوى؟ اختر وقتاً مناسباً أو احجز حصة تجريبية مع معلمك.';
+  const box = document.createElement('section');
+  box.className = 'etcan-cta-box';
+  box.setAttribute('aria-label', 'الخطوة التالية');
+  box.setAttribute('dir', 'rtl');
+  box.innerHTML = `
+    <p>${messageText}</p>
+    <a href="/disponibilites.html">اطّلع على المواعيد المتاحة</a>
+    <a href="/InscriptionForm.html">سجّل الآن في أكاديمية إتقان</a>
+  `;
+  target.appendChild(box);
